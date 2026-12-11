@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ChartColumn, Dumbbell, House, LayoutGrid, UtensilsCrossed, type LucideIcon } from 'lucide-react'
+import { ChartColumn, Dumbbell, Footprints, House, LayoutGrid, type LucideIcon } from 'lucide-react'
 import { ensureSeed, requestPersist } from './db/db'
 import { NavContext, type Route, type Tab } from './lib/nav'
 import { useSettings } from './lib/hooks'
@@ -9,11 +9,9 @@ import { getActiveSession } from './lib/sessions'
 import Today from './screens/Today'
 import SessionScreen from './screens/Session'
 import RoutineScreen from './screens/Routine'
-import FoodScreen from './screens/Food'
 const ProgressScreen = lazy(() => import('./screens/Progress'))
 import MoreScreen from './screens/More'
 const RunScreen = lazy(() => import('./screens/Run'))
-const BodyScreen = lazy(() => import('./screens/Body'))
 import VideosScreen from './screens/Videos'
 import { EditDay, EditRoutine } from './screens/EditRoutine'
 import BackupScreen from './screens/Backup'
@@ -26,7 +24,7 @@ import SessionDetail from './screens/SessionDetail'
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'hoy', label: 'Hoy', icon: House },
   { id: 'rutina', label: 'Rutina', icon: Dumbbell },
-  { id: 'comida', label: 'Comida', icon: UtensilsCrossed },
+  { id: 'correr', label: 'Correr', icon: Footprints },
   { id: 'progreso', label: 'Progreso', icon: ChartColumn },
   { id: 'mas', label: 'Más', icon: LayoutGrid },
 ]
@@ -38,7 +36,9 @@ export default function App() {
   // vuelve a la última pestaña solo si saliste hace poco (ej. fuiste a TikTok y regresaste)
   const [tab, setTabState] = useState<Tab>(() => {
     const at = Number(localStorage.getItem(TAB_KEY + '-at') || 0)
-    return Date.now() - at < 10 * 60_000 ? ((localStorage.getItem(TAB_KEY) as Tab) || 'hoy') : 'hoy'
+    const saved = localStorage.getItem(TAB_KEY) as Tab | null
+    // una pestaña que ya no existe (ej. la vieja "comida") vuelve a Hoy
+    return Date.now() - at < 10 * 60_000 && saved && TABS.some((t) => t.id === saved) ? saved : 'hoy'
   })
   const [stack, setStack] = useState<Route[]>([])
   const settings = useSettings()
@@ -143,7 +143,7 @@ function TabView({ tab }: { tab: Tab }) {
   switch (tab) {
     case 'hoy': return <Today />
     case 'rutina': return <RoutineScreen />
-    case 'comida': return <FoodScreen />
+    case 'correr': return <RunScreen asTab />
     case 'progreso': return <ProgressScreen />
     case 'mas': return <MoreScreen />
   }
@@ -153,7 +153,6 @@ function RouteView({ r }: { r: Route }) {
   switch (r.name) {
     case 'session': return <SessionScreen key={r.id} id={r.id} />
     case 'run': return <RunScreen />
-    case 'body': return <BodyScreen />
     case 'videos': return <VideosScreen />
     case 'editRoutine': return <EditRoutine />
     case 'editDay': return <EditDay dayId={r.dayId} />

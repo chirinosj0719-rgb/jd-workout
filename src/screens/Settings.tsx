@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { db, saveSettings, uid } from '../db/db'
+import { db, saveSettings } from '../db/db'
 import type { Settings } from '../db/types'
 import { Btn, Card, Check, Field, Header, Section, Stepper, inputCls } from '../components/ui'
 import { useNav } from '../lib/nav'
-import { useLatestWeight, useSettings } from '../lib/hooks'
-import { proteinTarget } from '../lib/calc'
+import { useSettings } from '../lib/hooks'
 import { beep, unlockAudio } from '../lib/sound'
 import { addDays, weekStart, ymd } from '../lib/dates'
 import { buildIcs, shareIcs } from '../lib/ics'
@@ -12,12 +11,9 @@ import { buildIcs, shareIcs } from '../lib/ics'
 export default function SettingsScreen() {
   const nav = useNav()
   const s = useSettings()
-  const weight = useLatestWeight()
-  const [newHabit, setNewHabit] = useState('')
   const [icsMsg, setIcsMsg] = useState('')
   if (!s) return null
   const set = (p: Partial<Settings>) => void saveSettings(p)
-  const auto = weight ? proteinTarget(weight) : null
   const thisMonday = weekStart(ymd())
   const nextMonday = addDays(thisMonday, 7)
 
@@ -43,14 +39,13 @@ export default function SettingsScreen() {
 
         <Section title="Recordatorios (calendario del iPhone)">
           <Card>
-            <p className="text-sm text-neutral-400 mb-3">Una app web no puede mandarte notificaciones sin internet, pero tu calendario sí. Esto agrega tus días de entrenamiento (aviso 1 h antes para el pre-entreno), creatina diaria, pesaje semanal, cintura cada 2 semanas, fotos cada 4, resumen del domingo y respaldo.</p>
+            <p className="text-sm text-neutral-400 mb-3">Una app web no puede mandarte notificaciones sin internet, pero tu calendario sí. Esto agrega tus días de entrenamiento (con aviso 1 h antes), el resumen del domingo y un recordatorio de respaldo.</p>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Hora de entrenar"><input type="time" className={inputCls} value={s.trainTime ?? '19:00'} onChange={(e) => set({ trainTime: e.target.value || '19:00' })} /></Field>
-              <Field label="Hora de la creatina"><input type="time" className={inputCls} value={s.creatineTime ?? '09:00'} onChange={(e) => set({ creatineTime: e.target.value || '09:00' })} /></Field>
             </div>
             <Btn variant="primary" className="w-full" onClick={async () => {
               const days = await db.days.toArray()
-              await shareIcs(buildIcs(days, { trainTime: s.trainTime ?? '19:00', creatineTime: s.creatineTime ?? '09:00' }))
+              await shareIcs(buildIcs(days, { trainTime: s.trainTime ?? '19:00' }))
               setIcsMsg('Elige "Calendario" o abre el archivo y toca "Agregar todo". Si cambias la rutina u horarios, bórralos del calendario y vuelve a agregarlos.')
             }}>📅 Agregar recordatorios a mi calendario</Btn>
             {icsMsg && <p className="text-sm text-emerald-300 mt-2">{icsMsg}</p>}
@@ -80,39 +75,6 @@ export default function SettingsScreen() {
               <Btn small onClick={() => set({ deloadWeek: thisMonday })}>Esta semana</Btn>
               <Btn small onClick={() => set({ deloadWeek: nextMonday })}>La próxima</Btn>
               <Btn small variant="ghost" onClick={() => set({ deloadWeek: undefined })}>Quitar</Btn>
-            </div>
-          </Card>
-        </Section>
-
-        <Section title="Comida">
-          <Card>
-            <Check label="Meta de proteína automática según mi peso" sub={auto ? `Con ${weight} kg: ${auto.min}–${auto.max} g (1.6–2 g/kg)` : 'Registra tu peso en Cuerpo'} checked={s.autoProtein} onChange={(v) => set({ autoProtein: v })} />
-            {!s.autoProtein && (
-              <div className="grid grid-cols-2 gap-2 mt-3">
-                <Field label="Proteína mín. (g)"><input className={inputCls} inputMode="numeric" value={s.proteinMin} onChange={(e) => set({ proteinMin: Number(e.target.value) || 0 })} /></Field>
-                <Field label="Proteína máx. (g)"><input className={inputCls} inputMode="numeric" value={s.proteinMax} onChange={(e) => set({ proteinMax: Number(e.target.value) || 0 })} /></Field>
-              </div>
-            )}
-            <Stepper label="Aviso de proteína baja a las" hint="Si vas por debajo del 60% de la meta" value={s.proteinAlertHour} min={12} onChange={(v) => set({ proteinAlertHour: Math.min(23, v) })} />
-            <Stepper label="Comidas con 1 mano menos de carbohidrato" hint="Ajuste para bajar grasa" value={s.carbCuts} min={0} onChange={(v) => set({ carbCuts: Math.min(4, v) })} />
-            <Stepper label="Vasos de agua al día" value={s.waterGlasses} min={1} onChange={(v) => set({ waterGlasses: v })} />
-            <Stepper label="Ml por vaso" value={s.glassMl} step={50} min={100} onChange={(v) => set({ glassMl: v })} />
-          </Card>
-        </Section>
-
-        <Section title="Hábitos diarios">
-          <Card>
-            <div className="space-y-2">
-              {s.habits.map((h, i) => (
-                <div key={h.id} className="flex gap-2">
-                  <input className={inputCls} value={h.name} onChange={(e) => set({ habits: s.habits.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
-                  <button type="button" className="w-12 rounded-full bg-neutral-800" onClick={() => set({ habits: s.habits.filter((_, j) => j !== i) })}>🗑</button>
-                </div>
-              ))}
-              <div className="flex gap-2">
-                <input className={inputCls} placeholder="Nuevo hábito (ej. estirar 10 min)" value={newHabit} onChange={(e) => setNewHabit(e.target.value)} />
-                <Btn small variant="primary" disabled={!newHabit.trim()} onClick={() => { set({ habits: [...s.habits, { id: uid(), name: newHabit.trim() }] }); setNewHabit('') }}>+</Btn>
-              </div>
             </div>
           </Card>
         </Section>

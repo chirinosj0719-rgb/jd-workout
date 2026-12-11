@@ -206,6 +206,11 @@ button:not(:disabled):active, a[href]:active, .pressable:active {
 .stagger > *:nth-child(5) { animation-delay: 160ms; }
 .stagger > *:nth-child(n + 6) { animation-delay: 200ms; }
 
+/* ---------- demos de ejercicios ---------- */
+/* la etiqueta de fase cambia con un fundido corto con desenfoque: se lee como una sola palabra que cambia */
+.demo-phase { animation: demo-phase 220ms var(--ease-out) backwards; }
+@keyframes demo-phase { from { opacity: 0; filter: blur(3px); transform: translateY(2px); } }
+
 /* ---------- accesibilidad ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

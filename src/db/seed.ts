@@ -37,6 +37,24 @@ export const SEED_EXERCISES: Exercise[] = [
   { id: 'curl-predicador-maquina', name: 'Curl predicador en máquina', equipment: 'maquina', muscle: 'biceps', kind: 'reps', tiktokQuery: 'curl predicador en máquina técnica' },
   { id: 'press-hombro-maquina', name: 'Press de hombro en máquina', equipment: 'maquina', muscle: 'hombros', kind: 'reps', tiktokQuery: 'press de hombro en máquina técnica' },
   { id: 'pec-deck', name: 'Aperturas en máquina (pec deck)', equipment: 'maquina', muscle: 'pecho', kind: 'reps', tiktokQuery: 'pec deck aperturas en máquina técnica' },
+  // catálogo de máquinas que suelen usar los profes (para agregarlas rápido en la sesión)
+  { id: 'press-pecho-maquina', name: 'Press de pecho en máquina', equipment: 'maquina', muscle: 'pecho', kind: 'reps', tiktokQuery: 'press de pecho en máquina técnica' },
+  { id: 'remo-maquina', name: 'Remo en máquina', equipment: 'maquina', muscle: 'espalda', kind: 'reps', tiktokQuery: 'remo en máquina técnica correcta' },
+  { id: 'jalon-cerrado', name: 'Jalón con agarre cerrado', equipment: 'maquina', muscle: 'espalda', kind: 'reps', tiktokQuery: 'jalón agarre cerrado triángulo técnica' },
+  { id: 'elev-laterales-polea', name: 'Elevaciones laterales en polea', equipment: 'polea', muscle: 'hombros', kind: 'reps', perSide: true, tiktokQuery: 'elevaciones laterales en polea técnica' },
+  { id: 'curl-polea', name: 'Curl de bíceps en polea', equipment: 'polea', muscle: 'biceps', kind: 'reps', tiktokQuery: 'curl de bíceps en polea técnica' },
+  { id: 'prensa', name: 'Prensa de piernas', equipment: 'maquina', muscle: 'piernas', kind: 'reps', tiktokQuery: 'prensa de piernas técnica correcta' },
+  { id: 'ext-cuadriceps', name: 'Extensión de cuádriceps', equipment: 'maquina', muscle: 'piernas', kind: 'reps', tiktokQuery: 'extensión de cuádriceps en máquina técnica' },
+  { id: 'curl-femoral', name: 'Curl femoral sentado', equipment: 'maquina', muscle: 'piernas', kind: 'reps', tiktokQuery: 'curl femoral sentado técnica' },
+  { id: 'sentadilla-smith', name: 'Sentadilla en Smith', equipment: 'maquina', muscle: 'piernas', kind: 'reps', tiktokQuery: 'sentadilla en máquina smith técnica' },
+  { id: 'abductores', name: 'Abductores en máquina', equipment: 'maquina', muscle: 'gluteo', kind: 'reps', tiktokQuery: 'máquina de abductores técnica' },
+  { id: 'aductores', name: 'Aductores en máquina', equipment: 'maquina', muscle: 'piernas', kind: 'reps', tiktokQuery: 'máquina de aductores técnica' },
+  { id: 'pantorrillas', name: 'Elevación de pantorrillas', equipment: 'maquina', muscle: 'gemelos', kind: 'reps', tiktokQuery: 'elevación de pantorrillas técnica' },
+  { id: 'hip-thrust', name: 'Hip thrust', equipment: 'barra', muscle: 'gluteo', kind: 'reps', tiktokQuery: 'hip thrust técnica correcta' },
+  { id: 'peso-muerto-rumano', name: 'Peso muerto rumano', equipment: 'mancuerna', muscle: 'piernas', kind: 'reps', tiktokQuery: 'peso muerto rumano mancuernas técnica' },
+  { id: 'zancadas', name: 'Zancadas con mancuernas', equipment: 'mancuerna', muscle: 'piernas', kind: 'reps', perSide: true, tiktokQuery: 'zancadas con mancuernas técnica' },
+  { id: 'plancha', name: 'Plancha', equipment: 'corporal', muscle: 'abdomen', kind: 'time', tiktokQuery: 'plancha abdominal técnica correcta' },
+  { id: 'abdominales', name: 'Abdominales en el suelo', equipment: 'corporal', muscle: 'abdomen', kind: 'reps', tiktokQuery: 'crunch abdominal técnica correcta' },
 ]
 
 export const SEED_DAYS: RoutineDay[] = [

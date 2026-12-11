@@ -241,6 +241,8 @@ export function insights(
     exMap: Map<string, Exercise>
     weeks: number
     creatineId?: string
+    /** sin comida, creatina ni sueño (la app por ahora es solo rutina) */
+    onlyTraining?: boolean
   },
 ): Insight[] {
   const out: Insight[] = []
@@ -278,7 +280,7 @@ export function insights(
     d,
     g: proteinFromMeals(data.meals.filter((m) => m.date === d), data.dayLogs.find((l) => l.date === d)?.extraProtein ?? 0),
   })).filter((x) => x.g > 0)
-  if (logged.length >= 3) {
+  if (!opts.onlyTraining && logged.length >= 3) {
     const ok = logged.filter((x) => x.g >= opts.proteinMin).length
     const pct = Math.round((ok / logged.length) * 100)
     out.push({ tone: pct >= 70 ? 'good' : 'warn', text: `Llegaste a la meta de proteína ${ok} de ${logged.length} días registrados (${pct}%).` })
@@ -286,12 +288,12 @@ export function insights(
 
   // 4. creatina y sueño
   const logs = data.dayLogs.filter((l) => l.date >= from && l.date <= to)
-  if (opts.creatineId && logs.length >= 3) {
+  if (!opts.onlyTraining && opts.creatineId && logs.length >= 3) {
     const c = logs.filter((l) => l.habits[opts.creatineId as string]).length
     if (c < logs.length * 0.8) out.push({ tone: 'warn', text: `Creatina: ${c} de ${logs.length} días. Funciona si la tomas todos los días, incluso los de descanso.` })
   }
   const sleeps = logs.filter((l) => l.sleepHours != null).map((l) => l.sleepHours as number)
-  if (sleeps.length >= 3) {
+  if (!opts.onlyTraining && sleeps.length >= 3) {
     const avg = Math.round((sleeps.reduce((a, b) => a + b, 0) / sleeps.length) * 10) / 10
     out.push({ tone: avg >= 7 ? 'good' : 'warn', text: `Dormiste ${avg} h en promedio${avg < 7 ? ': por debajo de 7 h cuesta recuperar y bajar grasa' : ''}.` })
   }

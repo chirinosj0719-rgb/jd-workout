@@ -90,7 +90,7 @@ export default function SessionDetail({ id }: { id: string }) {
                 ? <span className="text-sm text-emerald-300">✓ Semana ligera programada</span>
                 : <Btn small variant="primary" onClick={() => saveSettings({ deloadWeek: nextMonday })}>Quitar 1 serie la próxima semana</Btn>
             }>
-              {rc.dropped} de {rc.compared}: {rc.droppedNames.join(', ')}. Puede ser cansancio acumulado: revisa sueño y comida.
+              {rc.dropped} de {rc.compared}: {rc.droppedNames.join(', ')}. Puede ser cansancio acumulado: descansa bien antes de la próxima.
             </Alert>
           </div>
         )}

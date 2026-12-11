@@ -11,7 +11,7 @@ import { muscleLabel } from '../lib/labels'
 const EQUIP: { v: Equipment; l: string }[] = [
   { v: 'barra', l: 'Barra' }, { v: 'mancuerna', l: 'Mancuerna' }, { v: 'maquina', l: 'Máquina' }, { v: 'polea', l: 'Polea' }, { v: 'corporal', l: 'Peso corporal' },
 ]
-const MUSCLES: Muscle[] = ['pecho', 'triceps', 'espalda', 'trapecio', 'biceps', 'antebrazo', 'hombros', 'abdomen']
+const MUSCLES: Muscle[] = ['pecho', 'espalda', 'hombros', 'biceps', 'triceps', 'antebrazo', 'trapecio', 'abdomen', 'piernas', 'gluteo', 'gemelos']
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0]
 
 export function EditRoutine() {
@@ -35,7 +35,7 @@ export function EditRoutine() {
     setEditDay(d)
   }
   const restore = async () => {
-    if (!confirm('¿Volver a la rutina original del PDF? Tu historial (sesiones, récords, comida) se conserva.')) return
+    if (!confirm('¿Volver a la rutina original del PDF? Tu historial (sesiones, récords, carreras) se conserva.')) return
     await restoreSeedRoutine()
   }
 
@@ -133,7 +133,7 @@ export function EditDay({ dayId }: { dayId: string }) {
     await db.items.delete(it.id)
   }
   const add = async (exerciseId: string) => {
-    const it: RoutineItem = { id: uid(), dayId, exerciseId, order: Math.max(0, ...items.map((x) => x.order)) + 1, sets: 3, repMin: 10, repMax: 15, tip: '' }
+    const it: RoutineItem = { id: uid(), dayId, exerciseId, order: Math.max(0, ...items.map((x) => x.order)) + 1, sets: 3, repMin: exMap.get(exerciseId)?.kind === 'time' ? 30 : 12, repMax: exMap.get(exerciseId)?.kind === 'time' ? 45 : 15, tip: '' }
     await db.items.put(it)
     setAdding(false)
     setEditing(it)

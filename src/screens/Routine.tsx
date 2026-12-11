@@ -1,13 +1,14 @@
 // Pestaña Rutina: la semana completa, empezar cualquier día y entrar al editor.
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
+import type { Exercise } from '../db/types'
+import { DemoSheet, DemoThumb } from '../components/ExerciseDemo'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { Btn, Card, PageTitle, Section } from '../components/ui'
 import { useNav } from '../lib/nav'
 import { cap, dayName } from '../lib/dates'
 import { startSession } from '../lib/sessions'
-import { tiktokUrl } from '../lib/links'
 import { personalRecords } from '../lib/stats'
 import { fmtKg } from '../lib/calc'
 
@@ -19,6 +20,7 @@ export default function RoutineScreen() {
   const sessions = useLiveQuery(() => db.sessions.where('status').equals('done').toArray(), [])
   const active = useLiveQuery(() => db.sessions.where('status').equals('active').first(), [])
   const [open, setOpen] = useState<string | null>(() => days?.find((d) => d.weekday === new Date().getDay())?.id ?? null)
+  const [demo, setDemo] = useState<{ ex: Exercise; tip: string; open: boolean } | null>(null)
   if (!days || !items || !exercises || !sessions) return null
   const exMap = new Map(exercises.map((e) => [e.id, e]))
   const prs = personalRecords(sessions)
@@ -28,7 +30,7 @@ export default function RoutineScreen() {
   return (
     <div className="px-3 pb-32">
       <PageTitle title="Rutina" right={<Btn small onClick={() => nav.push({ name: 'editRoutine' })}>Editar</Btn>} />
-      <p className="text-sm text-white/50 px-1.5 mt-1">Todo al fallo · 8–12 reps en los grandes, 10–15 en los aislados · descanso 1–2 min.</p>
+      <p className="text-sm text-white/50 px-1.5 mt-1">Como el profe: 3 series de 12–15, técnica primero · descanso 1–2 min. Toca la animación para ver cómo se hace.</p>
 
       <div className="space-y-2 mt-3">
         {days.map((d) => {
@@ -56,15 +58,17 @@ export default function RoutineScreen() {
                       if (!ex) return null
                       const pr = prs.get(ex.id)
                       return (
-                        <li key={it.id} className="rounded-2xl bg-neutral-800/60 p-3">
-                          <div className="flex justify-between gap-2">
-                            <button type="button" className="text-left font-semibold" onClick={() => nav.push({ name: 'exercise', id: ex.id })}>{i + 1}. {ex.name}</button>
-                            <span className="text-sm text-neutral-400 shrink-0">{it.sets} × {it.repMin === it.repMax ? `${it.repMin}${ex.kind === 'time' ? ' s' : ''}` : `${it.repMin}–${it.repMax}`}</span>
-                          </div>
-                          <div className="text-sm text-neutral-400 mt-0.5">{it.tip}</div>
-                          <div className="flex justify-between items-center mt-1">
-                            <a href={tiktokUrl(ex.tiktokQuery)} target="_blank" rel="noreferrer" className="text-sm text-lime-400 min-h-[36px] flex items-center">▶ Ver en TikTok</a>
-                            {pr && <span className="text-xs text-neutral-400">🏆 {pr.weight ? fmtKg(pr.weight) : 'corporal'} × {pr.reps}</span>}
+                        <li key={it.id} className="rounded-[20px] bg-white/[0.05] border border-white/[0.06] p-2.5 flex gap-3">
+                          <DemoThumb ex={ex} onOpen={() => setDemo({ ex, tip: it.tip, open: true })} className="w-[92px] h-[74px]" />
+                          <div className="flex-1 min-w-0">
+                            <button type="button" className="no-press text-left font-semibold leading-tight flex items-start gap-1 active:opacity-60" onClick={() => nav.push({ name: 'exercise', id: ex.id })}>
+                              <span>{i + 1}. {ex.name}</span><ChevronRight size={16} className="mt-0.5 shrink-0 text-white/35" />
+                            </button>
+                            <div className="text-sm text-white/55 mt-0.5 num">
+                              {it.sets} × {it.repMin === it.repMax ? `${it.repMin}${ex.kind === 'time' ? ' s' : ''}` : `${it.repMin}–${it.repMax}`}
+                              {pr && <span className="text-white/40"> · 🏆 {pr.weight ? fmtKg(pr.weight) : 'corporal'} × {pr.reps}</span>}
+                            </div>
+                            {it.tip && <div className="text-[13px] text-white/45 mt-0.5 leading-snug line-clamp-2">{it.tip}</div>}
                           </div>
                         </li>
                       )
@@ -82,6 +86,8 @@ export default function RoutineScreen() {
           )
         })}
       </div>
+
+      <DemoSheet ex={demo?.ex ?? null} open={!!demo?.open} tip={demo?.tip} onClose={() => setDemo((d) => d && { ...d, open: false })} />
 
       <Section title="Atajos">
         <div className="grid grid-cols-2 gap-2">

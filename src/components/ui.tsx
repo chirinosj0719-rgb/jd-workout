@@ -1,5 +1,6 @@
 // Componentes base · Liquid Glass. Grandes, para el pulgar, con respuesta al apoyar el dedo.
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronLeft, Flame, Info, OctagonAlert, TriangleAlert, X } from 'lucide-react'
 
 type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
@@ -161,7 +162,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   const [mounted, setMounted] = useState(open)
   const [shown, setShown] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ y: number; t: number; dy: number; id: number } | null>(null)
+  const drag = useRef<{ y: number; t: number; dy: number; id: number; captured: boolean } | null>(null)
 
   useEffect(() => {
     if (open) {
@@ -188,13 +189,19 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
 
   const onDown = (e: RPointerEvent) => {
     if (drag.current) return // un solo dedo
-    drag.current = { y: e.clientY, t: performance.now(), dy: 0, id: e.pointerId }
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    if ((e.target as HTMLElement).closest('button')) return // la X no arrastra
+    drag.current = { y: e.clientY, t: performance.now(), dy: 0, id: e.pointerId, captured: false }
   }
   const onMove = (e: RPointerEvent) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId || !panel.current) return
     const raw = e.clientY - d.y
+    // se captura el dedo recién cuando de verdad arrastra (si no, se comería los toques)
+    if (!d.captured) {
+      if (Math.abs(raw) < 4) return
+      d.captured = true
+      ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    }
     // hacia arriba resiste (rubber band), hacia abajo sigue al dedo 1:1
     const dy = raw < 0 ? -(Math.abs(raw) * 40) / (40 + Math.abs(raw)) : raw
     d.dy = dy
@@ -216,8 +223,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     }
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end" data-open={shown}>
+  // en el body: ninguna tarjeta con transform/filtro puede atraparla, y los toques no suben a la tarjeta
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex flex-col justify-end" data-open={shown} onClick={(e) => e.stopPropagation()}>
       <div className="sheet-scrim absolute inset-0 bg-black/55" onClick={onClose} />
       <div
         ref={panel}
@@ -246,7 +254,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
           <div className="h-5" />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

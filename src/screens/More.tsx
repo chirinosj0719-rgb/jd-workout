@@ -1,23 +1,21 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, ChevronRight, DatabaseBackup, Footprints, History, PencilLine, Scale, Settings, Star, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChevronRight, DatabaseBackup, History, PencilLine, Settings, Star, type LucideIcon } from 'lucide-react'
 import { Card, PageTitle, Section } from '../components/ui'
 import { useNav, type Route } from '../lib/nav'
 
 // colores tipo Ajustes de iOS: un cuadrado de color sólido por fila
 const ITEMS: { icon: LucideIcon; color: string; label: string; sub: string; route: Route }[][] = [
   [
-    { icon: Footprints, color: 'from-sky-300 to-sky-500', label: 'Correr', sub: 'Cronómetro, registro e historial', route: { name: 'run' } },
-    { icon: Scale, color: 'from-emerald-300 to-emerald-500', label: 'Cuerpo', sub: 'Peso, cintura y fotos', route: { name: 'body' } },
     { icon: History, color: 'from-orange-300 to-orange-500', label: 'Historial', sub: 'Todas las sesiones y carreras', route: { name: 'history' } },
     { icon: Star, color: 'from-amber-200 to-amber-400', label: 'Videos guardados', sub: 'Los que te sirvieron, por ejercicio', route: { name: 'videos' } },
   ],
   [
     { icon: PencilLine, color: 'from-lime-300 to-lime-500', label: 'Editar rutina', sub: 'Días, ejercicios, series y orden', route: { name: 'editRoutine' } },
-    { icon: BookOpen, color: 'from-teal-300 to-teal-500', label: 'Guía', sub: 'Reglas, comida, horarios y suplementos', route: { name: 'guide' } },
+    { icon: BookOpen, color: 'from-teal-300 to-teal-500', label: 'Guía', sub: 'Cómo entrenar, videos y correr', route: { name: 'guide' } },
   ],
   [
     { icon: DatabaseBackup, color: 'from-cyan-300 to-cyan-600', label: 'Respaldo', sub: 'Exportar e importar tus datos', route: { name: 'backup' } },
-    { icon: Settings, color: 'from-zinc-300 to-zinc-500', label: 'Ajustes', sub: 'Descanso, metas, hábitos, proteína', route: { name: 'settings' } },
+    { icon: Settings, color: 'from-zinc-300 to-zinc-500', label: 'Ajustes', sub: 'Descanso, sonido y recordatorios', route: { name: 'settings' } },
   ],
 ]
 

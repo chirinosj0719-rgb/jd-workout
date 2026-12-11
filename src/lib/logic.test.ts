@@ -295,7 +295,7 @@ describe('recordatorios .ics', () => {
     expect(ics).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO')
     expect(ics).toContain('RRULE:FREQ=WEEKLY;BYDAY=WE')
     expect(ics).not.toContain('Descanso')
-    expect(ics).toContain('RRULE:FREQ=DAILY')
+    expect(ics).not.toContain('Creatina')
     expect(ics).toContain('\r\n')
   })
 })

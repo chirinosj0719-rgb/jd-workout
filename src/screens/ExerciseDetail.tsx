@@ -14,6 +14,7 @@ import { tiktokUrl, youtubeUrl } from '../lib/links'
 import { VideoList, VideoSaveSheet } from './Videos'
 import { muscleLabel } from '../lib/labels'
 import { summarize } from './Session'
+import { DemoCues, DemoStage } from '../components/ExerciseDemo'
 
 export default function ExerciseDetail({ id }: { id: string }) {
   const nav = useNav()
@@ -38,6 +39,8 @@ export default function ExerciseDetail({ id }: { id: string }) {
     <div className="pb-24">
       <Header title={ex.name} sub={`${muscleLabel(ex.muscle)} · ${ex.equipment === 'maquina' ? 'máquina' : ex.equipment}`} onBack={nav.pop} />
       <div className="p-3">
+        <DemoStage ex={ex} />
+        <div className="mt-4 mb-5 px-0.5"><DemoCues ex={ex} /></div>
         <div className="grid grid-cols-3 gap-2">
           <Stat label="Récord" value={pr ? (pr.weight ? fmtKg(pr.weight) : 'corporal') : '–'} sub={pr ? `× ${pr.reps}${isTime ? ' s' : ''} · ${shortDate(pr.date)}` : undefined} />
           <Stat label="1RM est." value={h.length ? fmtKg(Math.max(...h.map((p) => p.bestE1rm))) : '–'} />

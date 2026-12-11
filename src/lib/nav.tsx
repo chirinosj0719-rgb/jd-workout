@@ -1,11 +1,10 @@
 import { createContext, useContext } from 'react'
 
-export type Tab = 'hoy' | 'rutina' | 'comida' | 'progreso' | 'mas'
+export type Tab = 'hoy' | 'rutina' | 'correr' | 'progreso' | 'mas'
 
 export type Route =
   | { name: 'session'; id: string }
   | { name: 'run' }
-  | { name: 'body' }
   | { name: 'videos' }
   | { name: 'editRoutine' }
   | { name: 'editDay'; dayId: string }

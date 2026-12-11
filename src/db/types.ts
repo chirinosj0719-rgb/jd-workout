@@ -2,7 +2,7 @@
 
 export type Equipment = 'barra' | 'mancuerna' | 'maquina' | 'polea' | 'corporal'
 export type Muscle =
-  | 'pecho' | 'triceps' | 'espalda' | 'trapecio' | 'biceps' | 'antebrazo' | 'hombros' | 'abdomen'
+  | 'pecho' | 'triceps' | 'espalda' | 'trapecio' | 'biceps' | 'antebrazo' | 'hombros' | 'abdomen' | 'piernas' | 'gluteo' | 'gemelos'
 export type DayType = 'gym' | 'run' | 'rest'
 export type MealSlot = 'desayuno' | 'almuerzo' | 'preentreno' | 'cena' | 'extra'
 

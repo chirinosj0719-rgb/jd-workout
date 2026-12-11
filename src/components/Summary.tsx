@@ -4,15 +4,7 @@ import { fmtKg, fmtNum } from '../lib/calc'
 import { shortDate } from '../lib/dates'
 import { Stat } from './ui'
 
-function delta(n: number | null, unit: string, goodWhenDown = true) {
-  if (n == null) return <span className="text-neutral-500">–</span>
-  const sign = n > 0 ? '+' : ''
-  const good = goodWhenDown ? n < 0 : n > 0
-  const color = n === 0 ? 'text-neutral-300' : good ? 'text-emerald-400' : 'text-amber-400'
-  return <span className={color}>{sign}{fmtNum(n, 2)} {unit}</span>
-}
-
-export function SummaryView({ sum, exMap, proteinMin, title }: { sum: PeriodSummary; exMap: Map<string, Exercise>; proteinMin: number; title?: string }) {
+export function SummaryView({ sum, exMap, title }: { sum: PeriodSummary; exMap: Map<string, Exercise>; title?: string }) {
   return (
     <div>
       {title && <div className="text-sm text-neutral-400 mb-2">{title} · {shortDate(sum.from)} – {shortDate(sum.to)}</div>}
@@ -20,13 +12,7 @@ export function SummaryView({ sum, exMap, proteinMin, title }: { sum: PeriodSumm
         <Stat label="Sesiones de pesas" value={sum.sessions} sub={sum.trainingMin ? `${sum.trainingMin} min en total` : undefined} />
         <Stat label="Series hechas" value={sum.totalSets} sub={sum.volume ? `${sum.volume.toLocaleString('es-PE')} kg de volumen` : undefined} />
         <Stat label="Km corridos" value={fmtNum(sum.km, 2)} sub={sum.runs ? `${sum.runs} salida(s), ${sum.runMin} min` : 'sin carreras'} />
-        <Stat
-          label="Proteína promedio"
-          value={sum.avgProtein != null ? `${sum.avgProtein} g` : '–'}
-          sub={sum.avgProtein != null ? (sum.avgProtein >= proteinMin ? '✓ en la meta' : `meta ${proteinMin} g`) + ` · ${sum.foodDays} día(s)` : 'sin registro'}
-        />
-        <Stat label="Peso" value={sum.weightEnd != null ? fmtKg(sum.weightEnd) : '–'} sub={delta(sum.weightChange, 'kg')} />
-        <Stat label="Cintura" value={sum.waistEnd != null ? `${fmtNum(sum.waistEnd)} cm` : '–'} sub={delta(sum.waistChange, 'cm')} />
+        <Stat label="Tiempo entrenando" value={sum.trainingMin ? `${sum.trainingMin} min` : '–'} sub={sum.sessions ? `${Math.round(sum.trainingMin / Math.max(1, sum.sessions))} min por sesión` : undefined} />
       </div>
       <div className="mt-3">
         <div className="text-sm font-semibold mb-1">🏆 Récords ({sum.prs.length})</div>

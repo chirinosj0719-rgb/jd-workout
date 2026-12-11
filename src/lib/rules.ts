@@ -59,7 +59,7 @@ export function isStagnant(history: ExercisePerf[]): boolean {
 }
 
 export const STAGNATION_TIPS = [
-  'Revisa sueño (7 h+) y proteína de la semana.',
+  'Duerme 7 h o más estos días.',
   'Prueba una semana bajando 10% el peso y vuelve a subir.',
   'Cambia el rango: si hacías 8–12, prueba 10–15 un par de semanas.',
   'Cambia a una variante (mancuerna ↔ barra ↔ máquina).',

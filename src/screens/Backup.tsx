@@ -37,7 +37,7 @@ export default function BackupScreen() {
       if (!confirm(`¿Reemplazar TODOS tus datos actuales por el respaldo del ${when}?`)) return
       setBusy(true)
       const c = await restoreBackup(obj)
-      setMsg({ tone: 'good', text: `Respaldo cargado: ${c.sessions} sesiones, ${c.runs} carreras, ${c.meals} comidas${c.photos != null ? `, ${c.photos} fotos` : ''}.` })
+      setMsg({ tone: 'good', text: `Respaldo cargado: ${c.sessions} sesiones y ${c.runs} carreras.` })
     } catch (e) {
       setMsg({ tone: 'bad', text: (e as Error).message })
     } finally { setBusy(false) }
@@ -51,7 +51,7 @@ export default function BackupScreen() {
         {settings?.lastExport ? (
           <p className="text-sm text-neutral-400 mt-2">Último respaldo: {new Date(settings.lastExport).toLocaleDateString('es-PE')}</p>
         ) : <p className="text-sm text-amber-300 mt-2">Nunca hiciste un respaldo.</p>}
-        {counts && <p className="text-sm text-neutral-500 mt-1">{counts.sessions} sesiones · {counts.runs} carreras · {counts.meals} comidas · {counts.photos} fotos</p>}
+        {counts && <p className="text-sm text-neutral-500 mt-1">{counts.sessions} sesiones · {counts.runs} carreras</p>}
         {msg && <div className="mt-3"><Alert tone={msg.tone} title={msg.text} /></div>}
 
         <Section title="Exportar">

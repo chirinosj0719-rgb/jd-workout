@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Bar as RBar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { db, uid } from '../db/db'
 import type { Run } from '../db/types'
-import { Btn, Card, Check, Empty, Field, Header, Section, Segmented, Stat, inputCls } from '../components/ui'
+import { Btn, Card, Check, Empty, Field, Header, PageTitle, Section, Segmented, Stat, inputCls } from '../components/ui'
 import { useNav } from '../lib/nav'
 import { useNow, useSettings } from '../lib/hooks'
 import { formatPace, pace, speedKmh } from '../lib/calc'
@@ -30,7 +30,7 @@ function loadWatch(): Watch {
   return { startAt: null, acc: 0, laps: [], trot: 3, walk: 1, intervals: true }
 }
 
-export default function RunScreen() {
+export default function RunScreen({ asTab = false }: { asTab?: boolean }) {
   const nav = useNav()
   const runs = useLiveQuery(() => db.runs.toArray(), [])
   const [tab, setTab] = useState<'crono' | 'registrar' | 'historial'>('crono')
@@ -39,8 +39,8 @@ export default function RunScreen() {
   const plan = nextRunPlan(runs)
   const longest = runs.length ? Math.max(...runs.map((r) => r.durationMin || 0)) : 0
   return (
-    <div className="pb-24">
-      <Header title="Correr" onBack={nav.pop} />
+    <div className={asTab ? 'pb-28' : 'pb-24'}>
+      {asTab ? <div className="px-3"><PageTitle title="Correr" /></div> : <Header title="Correr" onBack={nav.pop} />}
       <div className="p-3">
         <Segmented value={tab} onChange={setTab} options={[{ value: 'crono', label: 'Cronómetro' }, { value: 'registrar', label: 'Registrar' }, { value: 'historial', label: 'Historial' }]} />
         <div className="rounded-xl bg-neutral-900 border border-neutral-800 p-3 mt-3 text-sm">

@@ -53,7 +53,7 @@ function vevent(e: Ev, stamp: string): string[] {
 
 export interface IcsOptions {
   trainTime: string // "19:00"
-  creatineTime: string // "09:00"
+  creatineTime?: string // (sin uso mientras la app es solo rutina)
   today?: string
 }
 
@@ -70,18 +70,13 @@ export function buildIcs(days: RoutineDay[], o: IcsOptions): string {
       minutes: 90,
       rrule: `FREQ=WEEKLY;BYDAY=${BYDAY[d.weekday]}`,
       summary: d.type === 'run' ? `🏃 ${d.name}` : `🏋️ ${d.name}`,
-      description: 'Abre JD Workout y empieza la sesión. Todo al fallo, descanso 1–2 min.',
+      description: 'Abre JD Workout y empieza la sesión: 3 series de 12–15, 1–2 min entre series.',
       alarmMin: 60,
-      alarmText: d.type === 'run' ? 'En 1 h sales a correr. Toma agua.' : 'En 1 h entrenas: come algo ligero (plátano + yogur griego).',
+      alarmText: d.type === 'run' ? 'En 1 h sales a correr. Toma agua.' : 'En 1 h entrenas. Lleva agua y la toalla.',
     })
   }
-  const mon = firstOnOrAfter(today, 1)
   const sun = firstOnOrAfter(today, 0)
   evs.push(
-    { uid: 'creatina', start: dt(today, o.creatineTime), minutes: 5, rrule: 'FREQ=DAILY', summary: '💊 Creatina 3–5 g', description: 'Todos los días, también los de descanso. Márcala en JD Workout.', alarmMin: 0, alarmText: 'Creatina 3–5 g' },
-    { uid: 'peso', start: dt(mon, '07:30'), minutes: 5, rrule: 'FREQ=WEEKLY;BYDAY=MO', summary: '⚖️ Pésate en ayunas', description: 'Anótalo en JD Workout → Cuerpo.', alarmMin: 0, alarmText: 'Pésate en ayunas' },
-    { uid: 'cintura', start: dt(mon, '07:35'), minutes: 5, rrule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO', summary: '📏 Mide tu cintura', description: 'A la altura del ombligo, en ayunas. Es lo que manda.', alarmMin: 0, alarmText: 'Mide tu cintura (ombligo, en ayunas)' },
-    { uid: 'fotos', start: dt(mon, '07:40'), minutes: 5, rrule: 'FREQ=WEEKLY;INTERVAL=4;BYDAY=MO', summary: '📷 Fotos de progreso', description: 'Frente, lado y espalda, con la misma luz.', alarmMin: 0, alarmText: 'Fotos de progreso: frente, lado y espalda' },
     { uid: 'resumen', start: dt(sun, '20:00'), minutes: 10, rrule: 'FREQ=WEEKLY;BYDAY=SU', summary: '📊 Resumen semanal', description: 'Mira tu resumen de la semana en JD Workout.', alarmMin: 0, alarmText: 'Mira tu resumen semanal' },
     { uid: 'respaldo', start: dt(sun, '20:10'), minutes: 5, rrule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=SU', summary: '💾 Respaldo de JD Workout', description: 'Más → Respaldo → Exportar.', alarmMin: 0, alarmText: 'Haz el respaldo de JD Workout' },
   )

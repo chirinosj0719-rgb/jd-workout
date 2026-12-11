@@ -77,7 +77,8 @@ export async function setKV(key: string, value: unknown): Promise<void> {
  * Cada vez que se agrega una rutina nueva (por ejemplo, otra sesión con el profe) se sube SEED_VERSION
  * y se anotan aquí los días nuevos: así le llegan también a quien ya tenía la app instalada.
  */
-const SEED_VERSION = 2
+const SEED_VERSION = 3
+// v3: solo ejercicios nuevos del catálogo (máquinas de piernas, poleas…)
 const NEW_DAYS: Record<number, string[]> = { 2: ['profe-1'] }
 
 async function migrateSeed(): Promise<void> {

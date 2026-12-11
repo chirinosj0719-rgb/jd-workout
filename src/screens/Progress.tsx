@@ -1,16 +1,16 @@
 // Progreso: resumen semanal y mensual, calendario con racha, series por músculo y ejercicios.
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bar as RBar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar as RBar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { db } from '../db/db'
-import type { DayLog, Exercise, Meal, Muscle, RoutineDay, RoutineItem, Run, Session } from '../db/types'
+import type { Exercise, Muscle, RoutineDay, RoutineItem, Run, Session } from '../db/types'
 import { Bar, Btn, Card, Chip, Empty, PageTitle, Section, Segmented, Stat } from '../components/ui'
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
 import { InsightsView, SummaryView } from '../components/Summary'
 import { useNav } from '../lib/nav'
-import { useProteinTarget, useSettings, useToday } from '../lib/hooks'
-import { exerciseHistory, fmtKg, proteinFromMeals, sessionDoneSets, sessionVolume } from '../lib/calc'
-import { isStagnant, recompVerdict } from '../lib/rules'
+import { useSettings, useToday } from '../lib/hooks'
+import { exerciseHistory, fmtKg, sessionDoneSets, sessionVolume } from '../lib/calc'
+import { isStagnant } from '../lib/rules'
 import { dayStatus, findPRs, insights, monthRange, periodSummary, personalRecords, setsPerMuscle, weekCompleted, weekRange, weekStreak, type DayStatus } from '../lib/stats'
 import { addDays, cap, monthName, parseYmd, shortDate, weekStart } from '../lib/dates'
 import { muscleLabel } from '../lib/labels'
@@ -21,12 +21,8 @@ export default function ProgressScreen() {
   const nav = useNav()
   const today = useToday()
   const settings = useSettings()
-  const target = useProteinTarget()
   const sessions = useLiveQuery(() => db.sessions.where('status').equals('done').toArray(), [])
   const runs = useLiveQuery(() => db.runs.toArray(), [])
-  const meals = useLiveQuery(() => db.meals.toArray(), [])
-  const logs = useLiveQuery(() => db.dayLogs.toArray(), [])
-  const body = useLiveQuery(() => db.body.toArray(), [])
   const exercises = useLiveQuery(() => db.exercises.toArray(), [])
   const days = useLiveQuery(() => db.days.toArray(), [])
   const items = useLiveQuery(() => db.items.toArray(), [])
@@ -35,15 +31,14 @@ export default function ProgressScreen() {
   const exMap = useMemo(() => new Map((exercises ?? []).map((e) => [e.id, e])), [exercises])
   const allPRs = useMemo(() => (sessions ? findPRs(sessions) : []), [sessions])
 
-  if (!settings || !target || !sessions || !runs || !meals || !logs || !body || !exercises || !days || !items) return null
-  const data = { sessions, runs, meals, dayLogs: logs, body }
+  if (!settings || !sessions || !runs || !exercises || !days || !items) return null
+  const data = { sessions, runs, meals: [], dayLogs: [], body: [] }
   const pick = (v: View) => { setView(v); setAnchor(today); localStorage.setItem('jd-progress-view', v) }
   const streak = weekStreak(sessions, runs, today, settings.gymTarget, settings.runTarget)
 
   return (
     <div className="px-3 pb-32">
       <PageTitle title="Progreso" right={<div className="pb-1"><Chip tone="lime"><Flame size={14} strokeWidth={2.4} /> {streak} sem. seguidas</Chip></div>} />
-      <RecompCard v={recompVerdict(body, sessions, today)} />
       <div className="mt-3">
         <Segmented value={view} onChange={pick} options={[{ value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mes' }, { value: 'calendario', label: 'Calendario' }, { value: 'ejercicios', label: 'Ejercicios' }]} />
       </div>
@@ -67,8 +62,8 @@ export default function ProgressScreen() {
               </div>
               <Bar value={Math.min(gymDays, settings.gymTarget) + Math.min(runCount, settings.runTarget)} max={settings.gymTarget + settings.runTarget} color={done ? 'bg-emerald-500' : 'bg-lime-400'} />
             </Card>
-            <Card className="mt-3"><SummaryView sum={sum} exMap={exMap} proteinMin={target.min} /></Card>
-            <InsightsView items={insights(data, from, to, { exName: (id) => exMap.get(id)?.name ?? id, proteinMin: target.min, plannedPerMuscle: to < today ? planned : {}, exMap, weeks: 1, creatineId: 'creatina' })} />
+            <Card className="mt-3"><SummaryView sum={sum} exMap={exMap} /></Card>
+            <InsightsView items={insights(data, from, to, { exName: (id) => exMap.get(id)?.name ?? id, proteinMin: 0, plannedPerMuscle: to < today ? planned : {}, exMap, weeks: 1, onlyTraining: true })} />
             <Section title="Series por músculo (hechas / plan)">
               <Card>
                 <div className="space-y-2">
@@ -81,7 +76,6 @@ export default function ProgressScreen() {
                 </div>
               </Card>
             </Section>
-            <HabitsWeek logs={logs} from={from} to={to} habits={settings.habits} />
           </>
         )
       })()}
@@ -99,9 +93,9 @@ export default function ProgressScreen() {
               <Stat label="Cumplimiento de pesas" value={plannedGym ? `${Math.round((gymDays / plannedGym) * 100)}%` : '–'} sub={`${gymDays} de ${plannedGym} días planeados`} />
               <Stat label="Récords del mes" value={sum.prs.length} sub="peso o reps" />
             </div>
-            <Card><SummaryView sum={sum} exMap={exMap} proteinMin={target.min} /></Card>
-            <InsightsView items={insights(data, from, to < today ? to : today, { exName: (id) => exMap.get(id)?.name ?? id, proteinMin: target.min, plannedPerMuscle: to < today ? plannedPerMuscle(days, items, exMap) : {}, exMap, weeks: Math.max(1, Math.round(((parseYmd(to < today ? to : today).getTime() - parseYmd(from).getTime()) / 86400000 + 1) / 7)), creatineId: 'creatina' })} />
-            <WeeklyCharts sessions={sessions} meals={meals} logs={logs} runs={runs} until={to < today ? to : today} proteinMin={target.min} />
+            <Card><SummaryView sum={sum} exMap={exMap} /></Card>
+            <InsightsView items={insights(data, from, to < today ? to : today, { exName: (id) => exMap.get(id)?.name ?? id, proteinMin: 0, plannedPerMuscle: to < today ? plannedPerMuscle(days, items, exMap) : {}, exMap, weeks: Math.max(1, Math.round(((parseYmd(to < today ? to : today).getTime() - parseYmd(from).getTime()) / 86400000 + 1) / 7)), onlyTraining: true })} />
+            <WeeklyCharts sessions={sessions} runs={runs} until={to < today ? to : today} />
           </>
         )
       })()}
@@ -114,8 +108,6 @@ export default function ProgressScreen() {
 
       <Section title="Más">
         <div className="grid grid-cols-2 gap-2">
-          <Btn onClick={() => nav.push({ name: 'body' })}>⚖️ Cuerpo</Btn>
-          <Btn onClick={() => nav.push({ name: 'run' })}>🏃 Carreras</Btn>
           <Btn onClick={() => nav.push({ name: 'history' })}>📋 Todas las sesiones</Btn>
           <Btn onClick={() => nav.push({ name: 'videos' })}>⭐ Videos</Btn>
         </div>
@@ -124,22 +116,6 @@ export default function ProgressScreen() {
   )
 }
 
-function RecompCard({ v }: { v: ReturnType<typeof recompVerdict> }) {
-  const tone = v.status === 'bien' ? 'border-emerald-600 bg-emerald-950/40' : v.status === 'faltan-datos' ? 'border-neutral-700 bg-neutral-900' : 'border-amber-600 bg-amber-950/30'
-  return (
-    <div className={`mt-3 rounded-2xl border p-4 ${tone}`}>
-      <div className="text-xs uppercase tracking-wide text-neutral-400">¿Vas bien? · cintura vs. fuerza (últimas semanas)</div>
-      <div className="text-lg font-bold mt-1">{v.title}</div>
-      <div className="text-sm text-neutral-300 mt-1">{v.text}</div>
-      {(v.waistChange != null || v.strengthPct != null) && (
-        <div className="flex gap-4 text-sm mt-2 tabular-nums">
-          <span>Cintura: <b>{v.waistChange != null ? `${v.waistChange > 0 ? '+' : ''}${v.waistChange} cm` : '–'}</b></span>
-          <span>Fuerza: <b>{v.strengthPct != null ? `${v.strengthPct > 0 ? '+' : ''}${v.strengthPct}%` : '–'}</b></span>
-        </div>
-      )}
-    </div>
-  )
-}
 
 function PeriodNav({ label, onPrev, onNext, canNext }: { label: string; onPrev: () => void; onNext: () => void; canNext: boolean }) {
   return (
@@ -172,43 +148,16 @@ function countPlanned(days: RoutineDay[], from: string, to: string, startDate: s
   return n
 }
 
-function HabitsWeek({ logs, from, to, habits }: { logs: DayLog[]; from: string; to: string; habits: { id: string; name: string }[] }) {
-  const week = Array.from({ length: 7 }, (_, i) => addDays(from, i)).filter((d) => d <= to)
-  return (
-    <Section title="Hábitos de la semana">
-      <Card>
-        <div className="space-y-2">
-          {habits.map((h) => {
-            const n = week.filter((d) => logs.find((l) => l.date === d)?.habits[h.id]).length
-            return (
-              <div key={h.id}>
-                <div className="flex justify-between text-sm"><span className="truncate pr-2">{h.name}</span><span className="tabular-nums text-neutral-400">{n}/7</span></div>
-                <div className="flex gap-1 mt-1">
-                  {week.map((d) => <span key={d} className={`h-3 flex-1 rounded ${logs.find((l) => l.date === d)?.habits[h.id] ? 'bg-emerald-500' : 'bg-neutral-800'}`} />)}
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </Card>
-    </Section>
-  )
-}
 
-function WeeklyCharts({ sessions, meals, logs, runs, until, proteinMin }: { sessions: Session[]; meals: Meal[]; logs: DayLog[]; runs: Run[]; until: string; proteinMin: number }) {
+function WeeklyCharts({ sessions, runs, until }: { sessions: Session[]; runs: Run[]; until: string }) {
   const weeks = Array.from({ length: 8 }, (_, i) => weekStart(addDays(until, -7 * (7 - i))))
   const rows = weeks.map((w) => {
     const to = addDays(w, 6)
     const ses = sessions.filter((s) => s.date >= w && s.date <= to)
-    const dates = Array.from({ length: 7 }, (_, i) => addDays(w, i))
-    const prot = dates
-      .map((d) => proteinFromMeals(meals.filter((m) => m.date === d), logs.find((l) => l.date === d)?.extraProtein ?? 0))
-      .filter((g) => g > 0)
     return {
       semana: shortDate(w),
       series: ses.reduce((a, s) => a + sessionDoneSets(s), 0),
       volumen: Math.round(ses.reduce((a, s) => a + sessionVolume(s), 0) / 100) / 10,
-      proteina: prot.length ? Math.round(prot.reduce((a, b) => a + b, 0) / prot.length) : null,
       km: Math.round(runs.filter((r) => r.date >= w && r.date <= to).reduce((a, r) => a + r.distanceKm, 0) * 10) / 10,
     }
   })
@@ -219,13 +168,6 @@ function WeeklyCharts({ sessions, meals, logs, runs, until, proteinMin }: { sess
         <Card className="h-56 p-2">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={rows}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="semana" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} /><YAxis yAxisId="a" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} width={28} /><YAxis yAxisId="b" orientation="right" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} width={28} /><Tooltip {...tip} /><RBar isAnimationActive={false} yAxisId="a" dataKey="series" fill="#a3e635" radius={[4, 4, 0, 0]} /><Line isAnimationActive={false} yAxisId="b" dataKey="volumen" stroke="#38bdf8" strokeWidth={2} /></ComposedChart>
-          </ResponsiveContainer>
-        </Card>
-      </Section>
-      <Section title={`Proteína promedio por semana (meta ${proteinMin} g)`}>
-        <Card className="h-48 p-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={rows}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="semana" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} /><YAxis stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} width={32} /><Tooltip {...tip} /><RBar isAnimationActive={false} dataKey="proteina" fill="#f59e0b" radius={[4, 4, 0, 0]} /></BarChart>
           </ResponsiveContainer>
         </Card>
       </Section>
