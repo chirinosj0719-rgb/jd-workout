@@ -12,14 +12,16 @@ import RoutineScreen from './screens/Routine'
 const ProgressScreen = lazy(() => import('./screens/Progress'))
 import MoreScreen from './screens/More'
 const RunScreen = lazy(() => import('./screens/Run'))
-import VideosScreen from './screens/Videos'
-import { EditDay, EditRoutine } from './screens/EditRoutine'
-import BackupScreen from './screens/Backup'
-import SettingsScreen from './screens/Settings'
 const ExerciseDetail = lazy(() => import('./screens/ExerciseDetail'))
-import GuideScreen from './screens/Guide'
-import HistoryScreen from './screens/History'
-import SessionDetail from './screens/SessionDetail'
+// pantallas de uso ocasional: se cargan al abrirlas (la app arranca más rápido)
+const VideosScreen = lazy(() => import('./screens/Videos'))
+const EditRoutine = lazy(() => import('./screens/EditRoutine').then((m) => ({ default: m.EditRoutine })))
+const EditDay = lazy(() => import('./screens/EditRoutine').then((m) => ({ default: m.EditDay })))
+const BackupScreen = lazy(() => import('./screens/Backup'))
+const SettingsScreen = lazy(() => import('./screens/Settings'))
+const GuideScreen = lazy(() => import('./screens/Guide'))
+const HistoryScreen = lazy(() => import('./screens/History'))
+const SessionDetail = lazy(() => import('./screens/SessionDetail'))
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'hoy', label: 'Hoy', icon: House },
@@ -99,7 +101,7 @@ export default function App() {
       <TimerProvider sound={settings?.sound ?? true} vibration={settings?.vibrate ?? true}>
         <main className="mx-auto max-w-xl min-h-dvh" style={showTabs ? { paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)' } : undefined}>
           <ErrorBoundary key={`${tab}-${stack.length}`} onReset={() => setTab('hoy')}>
-            <Suspense fallback={<div className="p-6 text-white/40">Cargando…</div>}>
+            <Suspense fallback={<div className="min-h-[50dvh]" />}>
               <div key={screenKey} className={anim}>
                 {top ? <RouteView r={top} /> : <TabView tab={tab} />}
               </div>
