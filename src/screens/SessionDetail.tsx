@@ -8,7 +8,8 @@ import { progressionSuggestion, recoveryCheck } from '../lib/rules'
 import { findPRs } from '../lib/stats'
 import { addDays, cap, fmtDuration, prettyDate, weekStart, ymd } from '../lib/dates'
 import { useSettings } from '../lib/hooks'
-import { getActiveSession } from '../lib/sessions'
+import { getActiveSession, saveSessionAsRoutine } from '../lib/sessions'
+import { muscleLabel } from '../lib/labels'
 import { summarize } from './Session'
 
 export default function SessionDetail({ id }: { id: string }) {
@@ -48,6 +49,15 @@ export default function SessionDetail({ id }: { id: string }) {
     if (act && act.id !== s.id) { alert('Primero termina la sesión que tienes en curso.'); return }
     await db.sessions.put({ ...s, status: 'active' })
     nav.replace({ name: 'session', id: s.id })
+  }
+  const saveAsRoutine = async () => {
+    const days = await db.days.toArray()
+    const n = days.filter((d) => d.id.startsWith('profe')).length + 1
+    const muscles = [...new Set(s.exercises.filter((e) => !e.skipped).map((e) => muscleLabel(exMap.get(e.exerciseId)?.muscle ?? '')))].filter(Boolean)
+    const name = prompt('Nombre de la rutina', `Profe ${n}: ${muscles.join(' + ')}`)
+    if (!name) return
+    await saveSessionAsRoutine(s, name)
+    alert('Guardada. La encuentras en Rutina y en Hoy → Elegir otra sesión.')
   }
   const remove = async () => {
     if (!confirm('¿Borrar esta sesión del historial?')) return
@@ -121,6 +131,9 @@ export default function SessionDetail({ id }: { id: string }) {
           </div>
         </Section>
         <Btn variant="primary" className="w-full mt-4" onClick={() => { nav.setTab('hoy') }}>Listo</Btn>
+        {s.exercises.some((e) => !e.skipped) && (
+          <Btn className="w-full mt-2" onClick={saveAsRoutine}>💾 Guardar como rutina para repetirla</Btn>
+        )}
         <Btn className="w-full mt-2" onClick={share}>📤 Compartir resumen</Btn>
         <Btn className="w-full mt-2" onClick={reopen}>✏️ Corregir series de esta sesión</Btn>
         <Btn variant="ghost" className="w-full mt-2" onClick={remove}>Borrar sesión</Btn>

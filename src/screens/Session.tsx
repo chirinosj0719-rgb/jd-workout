@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, uid } from '../db/db'
-import type { Exercise, Session, SessionExercise, SetEntry, Video } from '../db/types'
+import type { Equipment, Exercise, Muscle, Session, SessionExercise, SetEntry, Video } from '../db/types'
 import { Btn, Header, NumInput, Sheet, inputCls } from '../components/ui'
 import { useNav } from '../lib/nav'
 import { useNow, useSettings } from '../lib/hooks'
@@ -15,7 +15,10 @@ import { tiktokUrl, youtubeUrl } from '../lib/links'
 import { keepAwake, resetWakeLock } from '../lib/sound'
 import { discardSession, finishSession } from '../lib/sessions'
 import { VideoSaveSheet, VideoList } from './Videos'
-import { muscleLabel } from '../lib/labels'
+import { MUSCLE_LABEL, muscleLabel } from '../lib/labels'
+
+const EQUIP_LABEL: Record<Equipment, string> = { maquina: 'máquina', polea: 'polea', barra: 'barra', mancuerna: 'mancuerna', corporal: 'peso corporal' }
+const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 export default function SessionScreen({ id }: { id: string }) {
   const nav = useNav()
@@ -30,6 +33,9 @@ export default function SessionScreen({ id }: { id: string }) {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [finishOpen, setFinishOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const [newMuscle, setNewMuscle] = useState<Muscle>('espalda')
+  const [newEquip, setNewEquip] = useState<Equipment>('maquina')
   const [videoFor, setVideoFor] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const prs = useMemo(() => personalRecords(doneSessions ?? []), [doneSessions])
@@ -78,7 +84,7 @@ export default function SessionScreen({ id }: { id: string }) {
   const planned = sessionPlannedSets(s)
   const elapsed = Math.floor((now - s.startedAt) / 1000)
   const eta = new Date(sessionEta(s.startedAt, now, done, planned, settings.restSec))
-  const etaTxt = done < planned ? ` · fin ~${eta.getHours()}:${String(eta.getMinutes()).padStart(2, '0')}` : ' · ¡todo hecho!'
+  const etaTxt = planned === 0 ? '' : done < planned ? ` · fin ~${eta.getHours()}:${String(eta.getMinutes()).padStart(2, '0')}` : ' · ¡todo hecho!'
 
   const onSetDone = (e: SessionExercise, setIdx: number) => {
     const set = e.sets[setIdx]
@@ -132,7 +138,17 @@ export default function SessionScreen({ id }: { id: string }) {
     const cur = sRef.current ?? s
     save({ ...cur, exercises: [...cur.exercises, se] })
     setAddOpen(false)
+    setQ('')
     setOpenKey(se.key)
+  }
+
+  // ejercicio que no está en la lista (una máquina nueva del profe)
+  const createExercise = async () => {
+    const name = q.trim()
+    if (!name) return
+    const ex: Exercise = { id: uid(), name: name[0].toUpperCase() + name.slice(1), equipment: newEquip, muscle: newMuscle, kind: 'reps', tiktokQuery: `${name} técnica correcta` }
+    await db.exercises.put(ex)
+    addExercise(ex.id)
   }
 
   return (
@@ -165,6 +181,13 @@ export default function SessionScreen({ id }: { id: string }) {
           </button>
         )}
 
+        {s.exercises.length === 0 && (
+          <div className="rounded-2xl border border-lime-700 bg-lime-400/10 p-4">
+            <div className="font-semibold">🧑‍🏫 Sesión con el profe</div>
+            <p className="text-sm text-neutral-300 mt-1">Cada vez que el profe te mande a una máquina, tócala abajo. Si no está en la lista, escribe cómo se llama y créala. Al terminar puedes guardar la sesión como rutina para repetirla.</p>
+            <Btn variant="primary" className="w-full mt-3" onClick={() => setAddOpen(true)}>+ Primer ejercicio</Btn>
+          </div>
+        )}
         {s.exercises.map((e, i) => {
           const ex = exMap.get(e.exerciseId)
           if (!ex) return null
@@ -223,8 +246,23 @@ export default function SessionScreen({ id }: { id: string }) {
 
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Agregar ejercicio">
         <div className="space-y-2">
+          <input className={inputCls} placeholder="Buscar o escribir uno nuevo…" value={q} onChange={(e) => setQ(e.target.value)} />
+          {q.trim().length >= 3 && (
+            <div className="rounded-xl border border-neutral-700 p-3 space-y-2">
+              <div className="text-sm">¿No está? Créalo: <b>{q.trim()}</b></div>
+              <div className="grid grid-cols-2 gap-2">
+                <select className={inputCls} value={newMuscle} onChange={(e) => setNewMuscle(e.target.value as Muscle)}>
+                  {(Object.keys(MUSCLE_LABEL) as Muscle[]).map((m) => <option key={m} value={m}>{MUSCLE_LABEL[m]}</option>)}
+                </select>
+                <select className={inputCls} value={newEquip} onChange={(e) => setNewEquip(e.target.value as Equipment)}>
+                  {(Object.keys(EQUIP_LABEL) as Equipment[]).map((m) => <option key={m} value={m}>{EQUIP_LABEL[m]}</option>)}
+                </select>
+              </div>
+              <Btn variant="primary" className="w-full" onClick={createExercise}>+ Crear y agregar</Btn>
+            </div>
+          )}
           <p className="text-sm text-neutral-400 mb-1">¿Máquina ocupada? Arriba están los del mismo músculo que el ejercicio en curso.</p>
-          {[...exercises].sort((a, b) => {
+          {[...exercises].filter((x) => !q.trim() || norm(x.name).includes(norm(q.trim())) || norm(muscleLabel(x.muscle)).includes(norm(q.trim()))).sort((a, b) => {
             const m = exMap.get(current?.exerciseId ?? '')?.muscle
             return Number(b.muscle === m) - Number(a.muscle === m) || a.muscle.localeCompare(b.muscle) || a.name.localeCompare(b.name)
           }).map((x) => (

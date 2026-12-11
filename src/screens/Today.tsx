@@ -13,7 +13,7 @@ import {
 } from '../lib/rules'
 import { dayStatus, findPRs, insights, periodSummary, proteinStreak, weekRange, weekStreak } from '../lib/stats'
 import { addDays, cap, daysBetween, fmtDuration, parseYmd, prettyDate, weekStart } from '../lib/dates'
-import { missedThisWeek, nextInRotation, startSession, todaysDay } from '../lib/sessions'
+import { missedThisWeek, nextInRotation, startFreeSession, startSession, todaysDay } from '../lib/sessions'
 import { emptyLog, patchDayLog } from '../lib/daylog'
 import { setBadge } from '../lib/ics'
 
@@ -84,6 +84,11 @@ export default function Today() {
 
   const start = async (dayId: string) => {
     const id = await startSession(dayId)
+    setPickOpen(false)
+    nav.push({ name: 'session', id })
+  }
+  const startFree = async () => {
+    const id = await startFreeSession()
     setPickOpen(false)
     nav.push({ name: 'session', id })
   }
@@ -271,7 +276,10 @@ export default function Today() {
           </Card>
         )}
         {!active && (
-          <Btn className="w-full mt-2" onClick={() => setPickOpen(true)}>Elegir otra sesión</Btn>
+          <>
+            <Btn className="w-full mt-2" onClick={startFree}>🧑‍🏫 Sesión con el profe (vas agregando)</Btn>
+            <Btn className="w-full mt-2" onClick={() => setPickOpen(true)}>Elegir otra sesión</Btn>
+          </>
         )}
       </div>
 
@@ -367,6 +375,10 @@ export default function Today() {
           <p className="text-sm text-neutral-400 mb-3">Siguiente en tu rotación: <b className="text-lime-300">{cap(dayLabel(next))} · {next.name}</b></p>
         )}
         <div className="space-y-2">
+          <button type="button" onClick={startFree} className="w-full min-h-[56px] rounded-xl px-3 py-2 text-left bg-neutral-800 active:bg-neutral-700">
+            <div className="font-semibold">🧑‍🏫 Con el profe · empieza vacía</div>
+            <div className="text-sm text-neutral-400">Agregas cada ejercicio cuando te lo mande</div>
+          </button>
           {days.filter((d) => d.type === 'gym').map((d) => (
             <button key={d.id} type="button" onClick={() => start(d.id)} className={`w-full min-h-[56px] rounded-xl px-3 py-2 text-left ${d.id === next?.id ? 'bg-lime-400/15 border border-lime-600' : 'bg-neutral-800'} active:bg-neutral-700`}>
               <div className="font-semibold">{cap(dayLabel(d))} · {d.name}</div>

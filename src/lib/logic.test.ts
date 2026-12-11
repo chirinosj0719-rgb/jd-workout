@@ -338,3 +338,33 @@ describe('terminar sesión', () => {
     expect(progressionSuggestion(e, ex())).toBeNull()
   })
 })
+
+describe('sesión con el profe', () => {
+  it('rango de reps para repetir lo que hiciste', async () => {
+    const { repRangeFrom } = await import('./sessions')
+    expect(repRangeFrom(sx('remo-polea', [[25, 15], [25, 15], [25, 15]], 10, 15))).toEqual([12, 15])
+    expect(repRangeFrom(sx('remo-polea', [[25, 15], [25, 12], [25, 10]], 10, 15))).toEqual([10, 15])
+    expect(repRangeFrom({ ...sx('x', [], 10, 15) })).toEqual([10, 15])
+  })
+  it('guardar sesión como rutina: copia ejercicios hechos, salta los saltados', async () => {
+    const { routineFromSession } = await import('./sessions')
+    const s: Session = {
+      id: 's', dayId: 'profe', dayName: 'Con el profe', date: '2026-12-10', startedAt: 1, status: 'done',
+      exercises: [sx('remo-polea', [[25, 15], [25, 14], [25, 13]]), { ...sx('pec-deck', [[20, 12]]), skipped: true }],
+    }
+    const { day, items } = routineFromSession(s, 'profe-u-1', 'Profe 2', -1)
+    expect(day.weekday).toBeNull()
+    expect(items).toHaveLength(1)
+    expect(items[0]).toMatchObject({ exerciseId: 'remo-polea', sets: 3, repMin: 12, repMax: 15 })
+  })
+  it('una sesión con el profe no mueve la rotación de la semana', async () => {
+    const { nextInRotation } = await import('./sessions')
+    const days = [
+      { id: 'lunes', name: 'L', weekday: 1, type: 'gym' as const, order: 1 },
+      { id: 'martes', name: 'M', weekday: 2, type: 'gym' as const, order: 2 },
+      { id: 'profe-1', name: 'P', weekday: null, type: 'gym' as const, order: 0 },
+    ]
+    const ses = (dayId: string, t: number): Session => ({ id: dayId + t, dayId, dayName: '', date: '2026-12-01', startedAt: t, status: 'done', exercises: [] })
+    expect(nextInRotation(days, [ses('lunes', 1), ses('profe', 2)])?.id).toBe('martes')
+  })
+})

@@ -1,7 +1,7 @@
 import { db, getSettings, uid } from '../db/db'
-import type { RoutineDay, Session, SessionExercise } from '../db/types'
+import type { RoutineDay, RoutineItem, Session, SessionExercise } from '../db/types'
 import { doneSets, sessionDoneSets, sessionVolume } from './calc'
-import { weekStart, ymd } from './dates'
+import { addDays, weekStart, ymd } from './dates'
 
 export async function getActiveSession(): Promise<Session | undefined> {
   const act = await db.sessions.where('status').equals('active').toArray()
@@ -43,6 +43,48 @@ export async function startSession(dayId: string): Promise<string> {
   return s.id
 }
 
+/** Sesión vacía con el profe: vas agregando cada ejercicio cuando te lo dice. */
+export async function startFreeSession(): Promise<string> {
+  const active = await getActiveSession()
+  if (active) return active.id
+  const s: Session = { id: uid(), dayId: 'profe', dayName: 'Con el profe', date: ymd(), startedAt: Date.now(), status: 'active', exercises: [] }
+  await db.sessions.put(s)
+  return s.id
+}
+
+/** Rango de reps para repetir un ejercicio: el que hiciste, con al menos 3 de margen (15,15,15 → 12–15). */
+export function repRangeFrom(e: SessionExercise): [number, number] {
+  const reps = doneSets(e.sets).map((x) => x.reps as number)
+  if (reps.length === 0) return [e.repMin, e.repMax]
+  const hi = Math.max(...reps)
+  const lo = Math.min(Math.min(...reps), Math.max(1, hi - 3))
+  return [lo, hi]
+}
+
+/** Arma el día de rutina y sus ejercicios a partir de una sesión (para repetir lo que hiciste con el profe). */
+export function routineFromSession(s: Session, dayId: string, name: string, order: number): { day: RoutineDay; items: RoutineItem[] } {
+  const day: RoutineDay = { id: dayId, name, weekday: null, type: 'gym', order, note: `Copiada de tu sesión del ${s.date}.` }
+  const items = s.exercises
+    .filter((e) => !e.skipped && e.sets.length > 0)
+    .map((e, i) => {
+      const [repMin, repMax] = repRangeFrom(e)
+      const sets = Math.max(doneSets(e.sets).length, 1)
+      return { id: `${dayId}-${i + 1}-${e.exerciseId}`, dayId, exerciseId: e.exerciseId, order: i + 1, sets, repMin, repMax, tip: e.tip }
+    })
+  return { day, items }
+}
+
+export async function saveSessionAsRoutine(s: Session, name: string): Promise<RoutineDay> {
+  const days = await db.days.toArray()
+  const order = Math.min(0, ...days.map((d) => d.order)) - 1 // arriba de todo en Rutina
+  const { day, items } = routineFromSession(s, `profe-u-${uid()}`, name, order)
+  await db.transaction('rw', db.days, db.items, async () => {
+    await db.days.put(day)
+    await db.items.bulkPut(items)
+  })
+  return day
+}
+
 /** Termina la sesión: guarda duración, series hechas y volumen total. */
 export async function finishSession(id: string, extra: Pick<Session, 'energy' | 'elbowPain' | 'notes'>): Promise<Session | undefined> {
   const s = await db.sessions.get(id)
@@ -78,7 +120,8 @@ export function nextInRotation(days: RoutineDay[], sessions: Session[]): Routine
   const fixed = days.filter((d) => d.type === 'gym' && d.weekday != null)
   const gym = (fixed.length ? fixed : days.filter((d) => d.type === 'gym')).sort((a, b) => a.order - b.order)
   if (gym.length === 0) return undefined
-  const last = sessions.filter((s) => s.status === 'done').sort((a, b) => b.startedAt - a.startedAt)[0]
+  const ids = new Set(gym.map((d) => d.id))
+  const last = sessions.filter((s) => s.status === 'done' && ids.has(s.dayId)).sort((a, b) => b.startedAt - a.startedAt)[0]
   if (!last) return gym[0]
   const i = gym.findIndex((d) => d.id === last.dayId)
   return gym[(i + 1) % gym.length]
@@ -90,11 +133,15 @@ export function missedThisWeek(days: RoutineDay[], sessions: Session[], today: s
   const todayDow = (new Date().getDay() + 6) % 7
   // días antes de empezar el plan no cuentan como faltas
   const startDow = startDate > mon ? Math.round((new Date(startDate + 'T00:00').getTime() - new Date(mon + 'T00:00').getTime()) / 86400000) : 0
-  const doneIds = new Set(sessions.filter((s) => s.status === 'done' && s.date >= mon).map((s) => s.dayId))
+  const week = sessions.filter((s) => s.status === 'done' && s.date >= mon)
+  const doneIds = new Set(week.map((s) => s.dayId))
+  // si ese día entrenaste otra cosa (por ejemplo con el profe), tampoco es falta
+  const doneDates = new Set(week.map((s) => s.date))
+  const dow = (d: RoutineDay) => ((d.weekday as number) + 6) % 7
   return days
     .filter((d) => d.type === 'gym' && d.weekday != null)
-    .filter((d) => ((d.weekday as number) + 6) % 7 < todayDow && ((d.weekday as number) + 6) % 7 >= startDow)
-    .filter((d) => !doneIds.has(d.id))
+    .filter((d) => dow(d) < todayDow && dow(d) >= startDow)
+    .filter((d) => !doneIds.has(d.id) && !doneDates.has(addDays(mon, dow(d))))
     .sort((a, b) => a.order - b.order)
 }
 
