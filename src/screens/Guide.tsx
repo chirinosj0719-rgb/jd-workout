@@ -1,5 +1,6 @@
 // Guía: lo esencial del PDF a mano, en el gym.
 import { useState, type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { Header } from '../components/ui'
 import { useNav } from '../lib/nav'
 
@@ -8,7 +9,7 @@ function Block({ title, children, open: o = false }: { title: string; children: 
   return (
     <div className="rounded-2xl bg-neutral-900 border border-neutral-800">
       <button type="button" className="w-full min-h-[52px] px-4 flex justify-between items-center text-left font-semibold" onClick={() => setOpen(!open)}>
-        {title}<span className="text-neutral-500">{open ? '▲' : '▼'}</span>
+        {title}<ChevronDown size={20} className={`text-white/40 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <div className="px-4 pb-4 text-[15px] text-neutral-300 space-y-2">{children}</div>}
     </div>

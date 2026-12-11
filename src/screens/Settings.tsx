@@ -106,7 +106,7 @@ export default function SettingsScreen() {
               {s.habits.map((h, i) => (
                 <div key={h.id} className="flex gap-2">
                   <input className={inputCls} value={h.name} onChange={(e) => set({ habits: s.habits.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
-                  <button type="button" className="w-12 rounded-xl bg-neutral-800" onClick={() => set({ habits: s.habits.filter((_, j) => j !== i) })}>🗑</button>
+                  <button type="button" className="w-12 rounded-full bg-neutral-800" onClick={() => set({ habits: s.habits.filter((_, j) => j !== i) })}>🗑</button>
                 </div>
               ))}
               <div className="flex gap-2">

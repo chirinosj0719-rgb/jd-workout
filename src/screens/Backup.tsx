@@ -63,7 +63,7 @@ export default function BackupScreen() {
         <Section title="Importar">
           <Card>
             <p className="text-sm text-neutral-400 mb-3">Reemplaza todo lo que hay en la app por lo del archivo. Si el respaldo no trae fotos, las fotos actuales se quedan.</p>
-            <label className="flex min-h-[52px] items-center justify-center rounded-xl bg-neutral-800 text-lg active:bg-neutral-700">
+            <label className="flex min-h-[52px] items-center justify-center rounded-2xl bg-neutral-800 text-lg active:bg-neutral-700">
               ⬆️ Elegir archivo de respaldo
               <input type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void doImport(e.target.files?.[0]); e.target.value = '' }} />
             </label>

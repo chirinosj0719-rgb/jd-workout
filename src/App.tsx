@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { ChartColumn, Dumbbell, House, LayoutGrid, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 import { ensureSeed, requestPersist } from './db/db'
 import { NavContext, type Route, type Tab } from './lib/nav'
 import { useSettings } from './lib/hooks'
@@ -22,12 +23,12 @@ import GuideScreen from './screens/Guide'
 import HistoryScreen from './screens/History'
 import SessionDetail from './screens/SessionDetail'
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'hoy', label: 'Hoy', icon: '🏠' },
-  { id: 'rutina', label: 'Rutina', icon: '🏋️' },
-  { id: 'comida', label: 'Comida', icon: '🍽️' },
-  { id: 'progreso', label: 'Progreso', icon: '📈' },
-  { id: 'mas', label: 'Más', icon: '☰' },
+const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+  { id: 'hoy', label: 'Hoy', icon: House },
+  { id: 'rutina', label: 'Rutina', icon: Dumbbell },
+  { id: 'comida', label: 'Comida', icon: UtensilsCrossed },
+  { id: 'progreso', label: 'Progreso', icon: ChartColumn },
+  { id: 'mas', label: 'Más', icon: LayoutGrid },
 ]
 
 const TAB_KEY = 'jd-tab'
@@ -41,6 +42,16 @@ export default function App() {
   })
   const [stack, setStack] = useState<Route[]>([])
   const settings = useSettings()
+  // dirección de la transición: entrar a una pantalla desliza desde la derecha, volver desde la izquierda
+  // (se decide solo cuando cambia la pantalla, así un re-render no repite la animación)
+  const screenKey = `${tab}-${stack.length}-${stack[stack.length - 1]?.name ?? ''}`
+  const animRef = useRef({ key: '', depth: 0, cls: '' })
+  if (animRef.current.key !== screenKey) {
+    const d = animRef.current.depth
+    const cls = !animRef.current.key ? '' : stack.length > d ? 'animate-push-in' : stack.length < d ? 'animate-pop-in' : 'animate-screen-in'
+    animRef.current = { key: screenKey, depth: stack.length, cls }
+  }
+  const anim = animRef.current.cls
 
   useEffect(() => {
     void (async () => {
@@ -78,7 +89,7 @@ export default function App() {
     replace: (r: Route) => setStack((s) => [...s.slice(0, -1), r]),
   }
 
-  if (!ready) return <div className="p-6 text-neutral-400">Cargando…</div>
+  if (!ready) return <div className="min-h-dvh flex items-center justify-center text-white/40">Cargando…</div>
 
   const top = stack[stack.length - 1]
   const showTabs = !top
@@ -86,28 +97,40 @@ export default function App() {
   return (
     <NavContext.Provider value={nav}>
       <TimerProvider sound={settings?.sound ?? true} vibration={settings?.vibrate ?? true}>
-        <main className="mx-auto max-w-xl min-h-screen">
+        <main className="mx-auto max-w-xl min-h-dvh" style={showTabs ? { paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)' } : undefined}>
           <ErrorBoundary key={`${tab}-${stack.length}`} onReset={() => setTab('hoy')}>
-            <Suspense fallback={<div className="p-6 text-neutral-500">Cargando…</div>}>
-              {top ? <RouteView r={top} /> : <TabView tab={tab} />}
+            <Suspense fallback={<div className="p-6 text-white/40">Cargando…</div>}>
+              <div key={screenKey} className={anim}>
+                {top ? <RouteView r={top} /> : <TabView tab={tab} />}
+              </div>
             </Suspense>
           </ErrorBoundary>
         </main>
-        <RestBar bottomOffset={showTabs ? 64 : 0} />
+        <RestBar bottomOffset={showTabs ? 82 : 0} />
         {showTabs && (
-          <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-neutral-800 bg-neutral-950/95 backdrop-blur pb-safe">
-            <div className="mx-auto max-w-xl grid grid-cols-5">
-              {TABS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id)}
-                  className={`h-16 flex flex-col items-center justify-center gap-0.5 ${tab === t.id ? 'text-lime-400' : 'text-neutral-400'}`}
-                >
-                  <span className="text-xl leading-none">{t.icon}</span>
-                  <span className="text-xs font-medium">{t.label}</span>
-                </button>
-              ))}
+          <nav className="fixed inset-x-0 z-30 px-3 pointer-events-none" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 8px)' }}>
+            <div className="pointer-events-auto relative mx-auto max-w-md grid grid-cols-5 p-1.5 rounded-full glass-chrome rim">
+              {/* lente de vidrio que se desliza a la pestaña activa */}
+              <div
+                className="tab-lens absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-white/[0.13] border border-white/[0.12] shadow-[inset_0_1px_0_rgb(255_255_255/0.28),0_4px_14px_-4px_rgb(0_0_0/0.5)]"
+                style={{ width: 'calc((100% - 12px) / 5)', transform: `translateX(${TABS.findIndex((t) => t.id === tab) * 100}%)` }}
+              />
+              {TABS.map((t) => {
+                const on = tab === t.id
+                const Icon = t.icon
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    aria-current={on ? 'page' : undefined}
+                    className={`tab-btn relative z-10 h-[54px] rounded-full flex flex-col items-center justify-center gap-0.5 ${on ? 'text-lime-300' : 'text-white/55'}`}
+                  >
+                    <Icon className="tab-icon" size={22} strokeWidth={on ? 2.4 : 2} />
+                    <span className="text-[11px] font-semibold tracking-tight">{t.label}</span>
+                  </button>
+                )
+              })}
             </div>
           </nav>
         )}

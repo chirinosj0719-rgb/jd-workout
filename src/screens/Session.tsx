@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, uid } from '../db/db'
 import type { Equipment, Exercise, Muscle, Session, SessionExercise, SetEntry, Video } from '../db/types'
-import { Btn, Header, NumInput, Sheet, inputCls } from '../components/ui'
+import { Btn, Check, Header, NumInput, Sheet, inputCls } from '../components/ui'
 import { useNav } from '../lib/nav'
 import { useNow, useSettings } from '../lib/hooks'
 import { useRestTimer } from '../lib/timer'
@@ -16,6 +16,7 @@ import { keepAwake, resetWakeLock } from '../lib/sound'
 import { discardSession, finishSession } from '../lib/sessions'
 import { VideoSaveSheet, VideoList } from './Videos'
 import { MUSCLE_LABEL, muscleLabel } from '../lib/labels'
+import { ChevronDown, Flame, Play, Plus } from 'lucide-react'
 
 const EQUIP_LABEL: Record<Equipment, string> = { maquina: 'máquina', polea: 'polea', barra: 'barra', mancuerna: 'mancuerna', corporal: 'peso corporal' }
 const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -159,7 +160,7 @@ export default function SessionScreen({ id }: { id: string }) {
         onBack={nav.pop}
         right={<Btn small variant="primary" onClick={() => setFinishOpen(true)}>Terminar</Btn>}
       />
-      <div className="h-1.5 bg-neutral-800"><div className="h-full bg-lime-400" style={{ width: `${planned ? (done / planned) * 100 : 0}%` }} /></div>
+      <div className="h-1 bg-white/[0.05]"><div className="h-full rounded-r-full bg-gradient-to-r from-lime-300 to-lime-500 shadow-[0_0_14px_rgb(163_230_53/0.7)] transition-[width] duration-500 ease-out" style={{ width: `${planned ? (done / planned) * 100 : 0}%` }} /></div>
 
       <div className="p-3 space-y-3">
         {s.deload && (
@@ -176,14 +177,14 @@ export default function SessionScreen({ id }: { id: string }) {
           })()}
         />
         {done > 0 && done >= planned && (
-          <button type="button" onClick={() => setFinishOpen(true)} className="w-full rounded-2xl bg-lime-400 text-black p-4 text-lg font-bold">
-            🎉 ¡Hiciste todas las series! Toca para guardar la sesión
+          <button type="button" onClick={() => setFinishOpen(true)} className="liquid-lime animate-ring-pulse w-full rounded-[24px] p-4 text-lg font-bold">
+            ¡Hiciste todas las series! Toca para guardar la sesión
           </button>
         )}
 
         {s.exercises.length === 0 && (
-          <div className="rounded-2xl border border-lime-700 bg-lime-400/10 p-4">
-            <div className="font-semibold">🧑‍🏫 Sesión con el profe</div>
+          <div className="relative rim rounded-[28px] border border-lime-300/20 p-5 animate-rise" style={{ background: 'radial-gradient(120% 95% at 0% 0%, rgb(163 230 53 / 0.22), transparent 58%), linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03))' }}>
+            <div className="text-[21px] font-bold tracking-tight">Sesión con el profe</div>
             <p className="text-sm text-neutral-300 mt-1">Cada vez que el profe te mande a una máquina, tócala abajo. Si no está en la lista, escribe cómo se llama y créala. Al terminar puedes guardar la sesión como rutina para repetirla.</p>
             <Btn variant="primary" className="w-full mt-3" onClick={() => setAddOpen(true)}>+ Primer ejercicio</Btn>
           </div>
@@ -241,7 +242,7 @@ export default function SessionScreen({ id }: { id: string }) {
       </div>
 
       {toast && (
-        <div className="fixed top-16 left-3 right-3 z-50 rounded-2xl bg-lime-400 text-black p-4 text-center text-lg font-bold shadow-xl" onClick={() => setToast(null)}>{toast}</div>
+        <div className="fixed inset-x-3 z-50 mx-auto max-w-md liquid-lime animate-toast-in rounded-full px-5 py-4 text-center text-[17px] font-bold" style={{ top: 'calc(env(safe-area-inset-top) + 70px)' }} onClick={() => setToast(null)}>{toast}</div>
       )}
 
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Agregar ejercicio">
@@ -266,7 +267,7 @@ export default function SessionScreen({ id }: { id: string }) {
             const m = exMap.get(current?.exerciseId ?? '')?.muscle
             return Number(b.muscle === m) - Number(a.muscle === m) || a.muscle.localeCompare(b.muscle) || a.name.localeCompare(b.name)
           }).map((x) => (
-            <button key={x.id} type="button" onClick={() => addExercise(x.id)} className="w-full min-h-[48px] rounded-xl bg-neutral-800 px-3 text-left active:bg-neutral-700">
+            <button key={x.id} type="button" onClick={() => addExercise(x.id)} className="w-full min-h-[48px] rounded-2xl bg-neutral-800 px-3 text-left active:bg-neutral-700">
               {x.name} <span className="text-sm text-neutral-500">· {muscleLabel(x.muscle)}</span>
             </button>
           ))}
@@ -311,18 +312,17 @@ function WarmUp({ sessionId, firstName, warmKg }: { sessionId: string; firstName
     if (items.every((_, j) => n[j])) setOpen(false)
   }
   return (
-    <div className="rounded-2xl bg-neutral-900 border border-neutral-800">
-      <button type="button" className="w-full min-h-[48px] px-4 flex items-center justify-between" onClick={() => setOpen(!open)}>
-        <span className="font-semibold">{allDone ? '✓ Calentamiento hecho' : '🔥 Calentamiento (5–8 min)'}</span>
-        <span className="text-neutral-500">{open ? '▲' : '▼'}</span>
+    <div className="glass rim rounded-[26px]">
+      <button type="button" className="w-full min-h-[52px] px-4 flex items-center justify-between no-press" onClick={() => setOpen(!open)}>
+        <span className="font-semibold flex items-center gap-2">
+          <Flame size={18} className={allDone ? 'text-emerald-300' : 'text-orange-300'} />
+          {allDone ? 'Calentamiento hecho' : 'Calentamiento · 5–8 min'}
+        </span>
+        <ChevronDown size={20} className={`text-white/40 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="px-3 pb-3 space-y-2">
-          {items.map((t, i) => (
-            <button key={i} type="button" onClick={() => toggle(i)} className={`w-full min-h-[44px] rounded-xl px-3 text-left ${st[i] ? 'bg-emerald-900/40 text-neutral-400 line-through' : 'bg-neutral-800'}`}>
-              {st[i] ? '✓ ' : '○ '}{t}
-            </button>
-          ))}
+        <div className="px-3 pb-3 space-y-2 animate-rise">
+          {items.map((t, i) => <Check key={i} label={t} checked={!!st[i]} onChange={() => toggle(i)} />)}
         </div>
       )}
     </div>
@@ -399,16 +399,19 @@ function ExerciseCard(props: {
   }
 
   return (
-    <div className={`rounded-2xl border ${isCurrent ? 'border-lime-500/70 bg-neutral-900' : complete ? 'border-emerald-800 bg-emerald-950/20' : 'border-neutral-800 bg-neutral-900'}`}>
+    <div className={`glass rim rounded-[26px] transition-[box-shadow,border-color] duration-300 ${isCurrent ? '!border-lime-300/40 shadow-[0_0_0_1px_rgb(163_230_53/0.16),0_24px_54px_-26px_rgb(163_230_53/0.5)]' : complete ? '!border-emerald-300/25 !bg-emerald-400/[0.07]' : ''}`}>
       <button type="button" className="w-full text-left p-4 pb-2" onClick={props.onToggle}>
         <div className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
-            <div className="text-lg font-bold leading-tight">{complete ? '✓ ' : ''}{n}. {ex.name}</div>
+            <div className="text-lg font-bold leading-tight flex items-start gap-2.5">
+              <span className={`mt-0.5 h-6 min-w-6 px-1 rounded-full text-[13px] num flex items-center justify-center ${complete ? 'liquid-green' : isCurrent ? 'bg-lime-300/20 text-lime-200' : 'bg-white/[0.08] text-white/60'}`}>{complete ? '✓' : n}</span>
+              <span className="min-w-0">{ex.name}</span>
+            </div>
             <div className="text-sm text-neutral-400 mt-0.5">
               {se.sets.length} series × {range}{ex.perSide ? ' · por brazo' : ''} · al fallo
             </div>
           </div>
-          <div className="text-sm tabular-nums text-neutral-400 pt-1">{doneCount}/{se.sets.length}</div>
+          <div className={`text-sm num pt-1 ${complete ? 'text-emerald-300' : 'text-white/50'}`}>{doneCount}/{se.sets.length}</div>
         </div>
         {!expanded && prev && (
           <div className="text-xs text-neutral-500 mt-1">Antes: {summarize(prev.sets, ex)}</div>
@@ -417,7 +420,7 @@ function ExerciseCard(props: {
       </button>
 
       {expanded && (
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 animate-rise">
           {se.tip && <p className="text-sm text-neutral-300 mb-2">💡 {se.tip}</p>}
           {setupOpen ? (
             <div className="flex gap-2 mb-2">
@@ -445,9 +448,9 @@ function ExerciseCard(props: {
           {videos.length > 0 && <div className="mb-2"><VideoList videos={videos} compact /></div>}
 
           <div className="grid grid-cols-3 gap-2 mb-3">
-            <a href={tiktokUrl(ex.tiktokQuery)} target="_blank" rel="noreferrer" className="min-h-[44px] rounded-xl bg-neutral-800 flex items-center justify-center text-base active:bg-neutral-700">▶ TikTok</a>
-            <a href={youtubeUrl(ex.youtubeQuery || ex.tiktokQuery)} target="_blank" rel="noreferrer" className="min-h-[44px] rounded-xl bg-neutral-800 flex items-center justify-center text-base active:bg-neutral-700">▶ YouTube</a>
-            <button type="button" onClick={props.onAddVideo} className="min-h-[44px] rounded-xl bg-neutral-800 text-base active:bg-neutral-700">+ Video</button>
+            <a href={tiktokUrl(ex.tiktokQuery)} target="_blank" rel="noreferrer" className="min-h-[44px] rounded-full bg-white/[0.07] border border-white/[0.07] flex items-center justify-center gap-1.5 text-[15px] active:bg-white/[0.14]"><Play size={14} fill="currentColor" /> TikTok</a>
+            <a href={youtubeUrl(ex.youtubeQuery || ex.tiktokQuery)} target="_blank" rel="noreferrer" className="min-h-[44px] rounded-full bg-white/[0.07] border border-white/[0.07] flex items-center justify-center gap-1.5 text-[15px] active:bg-white/[0.14]"><Play size={14} fill="currentColor" /> YouTube</a>
+            <button type="button" onClick={props.onAddVideo} className="min-h-[44px] rounded-full bg-white/[0.07] border border-white/[0.07] flex items-center justify-center gap-1 text-[15px] active:bg-white/[0.14]"><Plus size={15} /> Video</button>
           </div>
 
           <div className="grid grid-cols-[2rem_1fr_1fr_3.5rem] gap-2 items-center text-xs text-neutral-500 mb-1 px-1">
@@ -478,10 +481,14 @@ function ExerciseCard(props: {
                     <button
                       type="button"
                       onClick={() => tapDone(i)}
-                      className={`h-12 rounded-xl text-2xl font-bold ${x.done ? 'bg-emerald-500 text-black' : 'bg-neutral-700 text-neutral-300 active:bg-neutral-600'}`}
+                      data-done={x.done}
+                      className={`set-check h-12 rounded-full flex items-center justify-center ${x.done ? 'liquid-green' : 'bg-white/[0.08] border border-white/[0.1] text-white/35 active:bg-white/[0.16]'}`}
                       aria-label={x.done ? 'Desmarcar serie' : 'Marcar serie hecha'}
                     >
-                      ✓
+                      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                        {!x.done && <path d="M5 12.5l4.5 4.5L19 7.5" />}
+                        <path className="draw" d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
                     </button>
                   </div>
                   {p && (
@@ -499,7 +506,7 @@ function ExerciseCard(props: {
             if (w == null) return <p className="text-sm text-neutral-400 mt-2">Anota un peso para ver los discos.</p>
             const ps = platesPerSide(w, barKg)
             return (
-              <p className="text-sm mt-2 rounded-xl bg-neutral-800 p-2">
+              <p className="text-sm mt-2 rounded-2xl bg-neutral-800 p-2">
                 🧮 {fmtKg(w)} con barra de {barKg} kg: {ps == null ? 'no sale exacto con discos estándar' : ps.length === 0 ? 'solo la barra' : <>por lado <b>{ps.join(' + ')}</b></>}
               </p>
             )

@@ -11,7 +11,7 @@ export function VideoList({ videos, compact }: { videos: Video[]; compact?: bool
   return (
     <div className="space-y-2">
       {[...videos].sort((a, b) => b.createdAt - a.createdAt).map((v) => (
-        <div key={v.id} className="flex items-center gap-2 rounded-xl bg-neutral-800/70 p-2">
+        <div key={v.id} className="flex items-center gap-2 rounded-2xl bg-neutral-800/70 p-2">
           <a href={v.url} target="_blank" rel="noreferrer" className="flex-1 min-w-0 min-h-[40px] flex flex-col justify-center active:opacity-70">
             <span className="text-sm font-semibold text-lime-300">⭐ {videoSource(v.url) === 'tiktok' ? 'TikTok' : videoSource(v.url) === 'youtube' ? 'YouTube' : 'Video'} guardado</span>
             {v.note && <span className="text-sm text-neutral-300 truncate">{v.note}</span>}
@@ -93,7 +93,7 @@ export default function VideosScreen() {
       <Sheet open={pick} onClose={() => setPick(false)} title="¿De qué ejercicio?">
         <div className="space-y-2">
           {[...exercises].sort((a, b) => a.name.localeCompare(b.name)).map((x) => (
-            <button key={x.id} type="button" onClick={() => { setPick(false); setAddFor(x.id) }} className="w-full min-h-[48px] rounded-xl bg-neutral-800 px-3 text-left">{x.name}</button>
+            <button key={x.id} type="button" onClick={() => { setPick(false); setAddFor(x.id) }} className="w-full min-h-[48px] rounded-2xl bg-neutral-800 px-3 text-left">{x.name}</button>
           ))}
         </div>
       </Sheet>

@@ -75,6 +75,27 @@ src/
 | `favorites` | id | Comidas favoritas. |
 | `kv` | key | Ajustes y estado (alertas ocultadas, último ajuste de carbohidrato…). |
 
+## Diseño (Liquid Glass)
+
+Todo el sistema vive en `src/index.css` y `src/components/ui.tsx`:
+
+- **Fondo:** luz ambiental fija (lima, cian, verde) detrás de todo.
+- **`glass`** para tarjetas: vidrio translúcido sin blur, para que el scroll vaya fluido.
+- **`glass-chrome`** para lo que flota: blur y saturación en la barra de pestañas, la cabecera, las hojas, el descanso y los avisos.
+- **`rim`:** borde de luz especular.
+- **`liquid-lime` / `liquid-sky` / `liquid-green`:** botones "líquidos".
+- **Los grises de Tailwind redefinidos como blancos translúcidos** (`--color-neutral-800`, etc.): cualquier `bg-neutral-800` ya es vidrio.
+- **Movimiento:**
+  - curvas fuertes (`--ease-out`, `--ease-drawer`) y resortes calculados con `linear()` (`--ease-spring`, `--ease-bouncy`);
+  - respuesta al apoyar el dedo (`scale(0.97)`);
+  - la lente de la barra de pestañas se desliza con resorte;
+  - las hojas se cierran arrastrando hacia abajo (también con un movimiento rápido);
+  - el ✓ de la serie se dibuja con un rebote;
+  - anillos y barras se llenan al aparecer;
+  - los números suben en el resumen;
+  - los récords entran con rebote.
+- **Accesibilidad:** con *reducir movimiento* solo quedan fundidos; con *reducir transparencia*, superficies sólidas.
+
 ## Comandos
 
 | Comando | Para qué |

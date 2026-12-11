@@ -4,7 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Bar as RBar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { db } from '../db/db'
 import type { DayLog, Exercise, Meal, Muscle, RoutineDay, RoutineItem, Run, Session } from '../db/types'
-import { Bar, Btn, Card, Empty, Section, Segmented, Stat } from '../components/ui'
+import { Bar, Btn, Card, Chip, Empty, PageTitle, Section, Segmented, Stat } from '../components/ui'
+import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
 import { InsightsView, SummaryView } from '../components/Summary'
 import { useNav } from '../lib/nav'
 import { useProteinTarget, useSettings, useToday } from '../lib/hooks'
@@ -40,12 +41,8 @@ export default function ProgressScreen() {
   const streak = weekStreak(sessions, runs, today, settings.gymTarget, settings.runTarget)
 
   return (
-    <div className="p-3 pb-28">
-      <div className="pt-safe" />
-      <div className="flex items-center justify-between mt-2 px-1">
-        <h1 className="text-2xl font-bold">Progreso</h1>
-        <div className="text-sm">🔥 {streak} semana(s) cumplidas seguidas</div>
-      </div>
+    <div className="px-3 pb-32">
+      <PageTitle title="Progreso" right={<div className="pb-1"><Chip tone="lime"><Flame size={14} strokeWidth={2.4} /> {streak} sem. seguidas</Chip></div>} />
       <RecompCard v={recompVerdict(body, sessions, today)} />
       <div className="mt-3">
         <Segmented value={view} onChange={pick} options={[{ value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mes' }, { value: 'calendario', label: 'Calendario' }, { value: 'ejercicios', label: 'Ejercicios' }]} />
@@ -147,9 +144,9 @@ function RecompCard({ v }: { v: ReturnType<typeof recompVerdict> }) {
 function PeriodNav({ label, onPrev, onNext, canNext }: { label: string; onPrev: () => void; onNext: () => void; canNext: boolean }) {
   return (
     <div className="flex items-center justify-between my-3">
-      <button type="button" className="h-11 w-11 rounded-xl bg-neutral-800" onClick={onPrev}>‹</button>
+      <button type="button" className="h-11 w-11 rounded-full bg-white/[0.08] border border-white/[0.08] flex items-center justify-center" aria-label="Anterior" onClick={onPrev}><ChevronLeft size={22} /></button>
       <div className="font-semibold">{label}</div>
-      <button type="button" className="h-11 w-11 rounded-xl bg-neutral-800 disabled:opacity-30" disabled={!canNext} onClick={onNext}>›</button>
+      <button type="button" className="h-11 w-11 rounded-full bg-white/[0.08] border border-white/[0.08] flex items-center justify-center disabled:opacity-30" aria-label="Siguiente" disabled={!canNext} onClick={onNext}><ChevronRight size={22} /></button>
     </div>
   )
 }
@@ -215,20 +212,20 @@ function WeeklyCharts({ sessions, meals, logs, runs, until, proteinMin }: { sess
       km: Math.round(runs.filter((r) => r.date >= w && r.date <= to).reduce((a, r) => a + r.distanceKm, 0) * 10) / 10,
     }
   })
-  const tip = { contentStyle: { background: '#171717', border: '1px solid #404040' } }
+  const tip = { contentStyle: { background: 'rgba(22,25,31,0.85)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', boxShadow: '0 12px 30px -10px rgba(0,0,0,0.7)' } }
   return (
     <>
       <Section title="Series y volumen por semana (t)">
         <Card className="h-56 p-2">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={rows}><CartesianGrid stroke="#262626" vertical={false} /><XAxis dataKey="semana" stroke="#737373" fontSize={11} /><YAxis yAxisId="a" stroke="#737373" fontSize={11} width={28} /><YAxis yAxisId="b" orientation="right" stroke="#737373" fontSize={11} width={28} /><Tooltip {...tip} /><RBar isAnimationActive={false} yAxisId="a" dataKey="series" fill="#a3e635" radius={[4, 4, 0, 0]} /><Line isAnimationActive={false} yAxisId="b" dataKey="volumen" stroke="#38bdf8" strokeWidth={2} /></ComposedChart>
+            <ComposedChart data={rows}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="semana" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} /><YAxis yAxisId="a" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} width={28} /><YAxis yAxisId="b" orientation="right" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} width={28} /><Tooltip {...tip} /><RBar isAnimationActive={false} yAxisId="a" dataKey="series" fill="#a3e635" radius={[4, 4, 0, 0]} /><Line isAnimationActive={false} yAxisId="b" dataKey="volumen" stroke="#38bdf8" strokeWidth={2} /></ComposedChart>
           </ResponsiveContainer>
         </Card>
       </Section>
       <Section title={`Proteína promedio por semana (meta ${proteinMin} g)`}>
         <Card className="h-48 p-2">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={rows}><CartesianGrid stroke="#262626" vertical={false} /><XAxis dataKey="semana" stroke="#737373" fontSize={11} /><YAxis stroke="#737373" fontSize={11} width={32} /><Tooltip {...tip} /><RBar isAnimationActive={false} dataKey="proteina" fill="#f59e0b" radius={[4, 4, 0, 0]} /></BarChart>
+            <BarChart data={rows}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="semana" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} /><YAxis stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={11} width={32} /><Tooltip {...tip} /><RBar isAnimationActive={false} dataKey="proteina" fill="#f59e0b" radius={[4, 4, 0, 0]} /></BarChart>
           </ResponsiveContainer>
         </Card>
       </Section>
@@ -288,11 +285,11 @@ export function Calendar({ anchor, setAnchor, today, sessions, runs, days, start
           <div className="font-semibold mb-2">{shortDate(sel)}</div>
           {selSessions.length === 0 && selRuns.length === 0 && <div className="text-sm text-neutral-500">Nada registrado.</div>}
           {selSessions.map((s) => (
-            <button key={s.id} type="button" className="w-full text-left min-h-[44px] rounded-xl bg-neutral-800 px-3 py-2 mb-2" onClick={() => onOpenSession(s.id)}>
+            <button key={s.id} type="button" className="w-full text-left min-h-[44px] rounded-2xl bg-neutral-800 px-3 py-2 mb-2" onClick={() => onOpenSession(s.id)}>
               🏋️ {s.dayName} · {s.totalSets} series · {(s.volume ?? 0).toLocaleString('es-PE')} kg ›
             </button>
           ))}
-          {selRuns.map((r) => <div key={r.id} className="rounded-xl bg-neutral-800 px-3 py-2 mb-2">🏃 {r.distanceKm} km en {r.durationMin} min</div>)}
+          {selRuns.map((r) => <div key={r.id} className="rounded-2xl bg-neutral-800 px-3 py-2 mb-2">🏃 {r.distanceKm} km en {r.durationMin} min</div>)}
         </Card>
       )}
     </>

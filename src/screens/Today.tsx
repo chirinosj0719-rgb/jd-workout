@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getKV, saveSettings, setKV } from '../db/db'
 import type { RoutineDay } from '../db/types'
-import { Alert, Bar, Btn, Card, Check, Section, Sheet } from '../components/ui'
+import { Alert, Bar, Btn, Card, Check, Chip, PageTitle, Ring, Section, Sheet } from '../components/ui'
+import { Beef, Droplet, Dumbbell, Flame, Footprints, GraduationCap, Moon, Play, Timer, X } from 'lucide-react'
 import { InsightsView, SummaryView } from '../components/Summary'
 import { useNav } from '../lib/nav'
 import { useProteinTarget, useSettings, useToday } from '../lib/hooks'
@@ -200,30 +201,37 @@ export default function Today() {
   const todayItems = todayDay ? items.filter((i) => i.dayId === todayDay.id) : []
   const todaySets = todayItems.reduce((a, i) => a + i.sets, 0)
 
+  const habitsDone = settings.habits.filter((h) => log.habits[h.id]).length
+  const liters = (log.water * settings.glassMl) / 1000
+  const litersGoal = (settings.waterGlasses * settings.glassMl) / 1000
+
   return (
-    <div className="p-3 pb-28">
-      <div className="pt-safe" />
-      <div className="flex items-end justify-between px-1 mt-2">
-        <div>
-          <div className="text-sm text-neutral-400">Semana {weekNum}</div>
-          <h1 className="text-2xl font-bold">{cap(prettyDate(today))}</h1>
-        </div>
-        <div className="text-right text-sm">
-          <div title="Semanas cumplidas seguidas">🔥 {streak} sem.</div>
-          {pStreak > 0 && <div className="text-neutral-400">🥩 {pStreak} día(s)</div>}
-        </div>
-      </div>
+    <div className="px-3 pb-32">
+      <PageTitle
+        eyebrow={`Semana ${weekNum}`}
+        title={cap(prettyDate(today))}
+        right={
+          <div className="flex flex-col items-end gap-1.5 pb-1">
+            <Chip tone="lime"><Flame size={14} strokeWidth={2.4} /> {streak} sem.</Chip>
+            {pStreak > 0 && <Chip><Beef size={14} strokeWidth={2.2} /> {pStreak} d</Chip>}
+          </div>
+        }
+      />
 
       {/* tira de la semana */}
-      <div className="grid grid-cols-7 gap-1 mt-3">
+      <div className="grid grid-cols-7 gap-1.5 mt-4">
         {week.map((d) => {
           const st = dayStatus(d, today, done, runs, days, settings.startDate)
-          const icon = { gym: '🏋️', run: '🏃', both: '💥', rest: '·', missed: '✗', future: '', today: '•', none: '' }[st]
           const wd = parseYmd(d).getDay()
+          const isToday = d === today
+          const Icon = st === 'gym' ? Dumbbell : st === 'run' ? Footprints : st === 'both' ? Flame : st === 'missed' ? X : null
+          const dot = st === 'gym' || st === 'both' ? 'liquid-lime' : st === 'run' ? 'liquid-sky' : st === 'missed' ? 'bg-rose-400/15 text-rose-300 border border-rose-300/30' : isToday ? 'border-2 border-lime-300/70' : st === 'rest' ? '' : 'border border-white/10'
           return (
-            <div key={d} className={`rounded-lg py-1.5 text-center ${d === today ? 'bg-neutral-800 ring-1 ring-lime-500' : 'bg-neutral-900'}`}>
-              <div className="text-[11px] text-neutral-500 uppercase">{['D', 'L', 'M', 'X', 'J', 'V', 'S'][wd]}</div>
-              <div className={`text-base h-6 ${st === 'missed' ? 'text-red-400' : ''}`}>{icon}</div>
+            <div key={d} className={`relative rounded-[18px] py-2 flex flex-col items-center gap-1.5 ${isToday ? 'bg-white/[0.09] rim' : 'bg-white/[0.035]'}`}>
+              <div className={`text-[11px] font-semibold ${isToday ? 'text-lime-300' : 'text-white/45'}`}>{['D', 'L', 'M', 'X', 'J', 'V', 'S'][wd]}</div>
+              <div className={`h-8 w-8 rounded-full flex items-center justify-center ${dot}`}>
+                {Icon ? <Icon size={16} strokeWidth={2.5} /> : st === 'rest' ? <span className="h-1 w-1 rounded-full bg-white/30" /> : null}
+              </div>
             </div>
           )
         })}
@@ -232,54 +240,60 @@ export default function Today() {
       {/* lo que toca */}
       <div className="mt-4">
         {active ? (
-          <Card className="border-lime-500">
-            <div className="text-sm text-lime-400 font-semibold">Sesión en curso</div>
-            <div className="text-xl font-bold mt-1">{active.dayName}</div>
-            <div className="text-neutral-400 text-sm">{sessionDoneSets(active)}/{sessionPlannedSets(active)} series · empezaste hace {fmtDuration((Date.now() - active.startedAt) / 1000)}</div>
-            <Btn variant="primary" className="w-full mt-3" onClick={() => nav.push({ name: 'session', id: active.id })}>Continuar sesión</Btn>
-          </Card>
+          <Hero tone="lime" eyebrow="Sesión en curso">
+            <div className="text-[26px] leading-tight font-bold tracking-tight mt-1">{active.dayName}</div>
+            <div className="mt-3"><Bar value={sessionDoneSets(active)} max={Math.max(1, sessionPlannedSets(active))} /></div>
+            <div className="text-white/60 text-sm mt-2 num">{sessionDoneSets(active)}/{sessionPlannedSets(active)} series · empezaste hace {fmtDuration((Date.now() - active.startedAt) / 1000)}</div>
+            <Btn variant="primary" className="w-full mt-4" onClick={() => nav.push({ name: 'session', id: active.id })}><Play size={18} fill="currentColor" /> Continuar sesión</Btn>
+          </Hero>
         ) : todayDay?.type === 'gym' ? (
-          <Card>
-            <div className="text-sm text-neutral-400">Hoy toca</div>
-            <div className="text-xl font-bold mt-1">{todayDay.name}</div>
-            <div className="text-neutral-400 text-sm">{todayItems.length} ejercicios · {todaySets} series · {avgMinFor(done, todayDay.id) ?? '75–90'} min{avgMinFor(done, todayDay.id) ? ' (tu promedio)' : ''} · todo al fallo</div>
+          <Hero tone="lime" eyebrow="Hoy toca">
+            <div className="text-[26px] leading-tight font-bold tracking-tight mt-1">{todayDay.name}</div>
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              <Chip>{todayItems.length} ejercicios</Chip>
+              <Chip>{todaySets} series</Chip>
+              <Chip><Timer size={13} strokeWidth={2.4} /> {avgMinFor(done, todayDay.id) ?? '75–90'} min</Chip>
+            </div>
             {doneToday.length > 0 ? (
               <>
-                <div className="mt-3 rounded-xl bg-emerald-950/50 border border-emerald-800 p-3">
-                  ✓ Hecha: {doneToday[0].totalSets} series · {fmtDuration(doneToday[0].durationSec ?? 0)} · {(doneToday[0].volume ?? 0).toLocaleString('es-PE')} kg
+                <div className="mt-4 rounded-[18px] bg-emerald-400/[0.12] border border-emerald-300/25 p-3 flex items-center gap-2.5">
+                  <span className="liquid-green h-8 w-8 rounded-full flex items-center justify-center shrink-0"><Check2 /></span>
+                  <span className="num text-[15px]">Hecha · {doneToday[0].totalSets} series · {fmtDuration(doneToday[0].durationSec ?? 0)} · {(doneToday[0].volume ?? 0).toLocaleString('es-PE')} kg</span>
                 </div>
                 <Btn className="w-full mt-2" onClick={() => nav.push({ name: 'sessionDetail', id: doneToday[0].id })}>Ver resumen</Btn>
               </>
             ) : (
-              <Btn variant="primary" className="w-full mt-3" onClick={() => start(todayDay.id)}>Empezar sesión</Btn>
+              <Btn variant="primary" className="w-full mt-4" onClick={() => start(todayDay.id)}><Play size={18} fill="currentColor" /> Empezar sesión</Btn>
             )}
-          </Card>
+          </Hero>
         ) : todayDay?.type === 'run' ? (
-          <Card>
-            <div className="text-sm text-neutral-400">Hoy toca</div>
-            <div className="text-xl font-bold mt-1">🏃 {todayDay.name}</div>
-            <div className="text-sm text-neutral-300 mt-1">{nextRunPlan(runs).text}</div>
+          <Hero tone="sky" eyebrow="Hoy toca">
+            <div className="text-[26px] leading-tight font-bold tracking-tight mt-1 flex items-center gap-2"><Footprints size={24} className="text-sky-300" /> {todayDay.name}</div>
+            <div className="text-sm text-white/70 mt-2">{nextRunPlan(runs).text}</div>
             {runToday.length > 0 ? (
-              <div className="mt-3 rounded-xl bg-emerald-950/50 border border-emerald-800 p-3">✓ Corriste {runToday[0].distanceKm} km en {runToday[0].durationMin} min</div>
+              <div className="mt-4 rounded-[18px] bg-emerald-400/[0.12] border border-emerald-300/25 p-3 flex items-center gap-2.5">
+                <span className="liquid-green h-8 w-8 rounded-full flex items-center justify-center shrink-0"><Check2 /></span>
+                <span className="num text-[15px]">Corriste {runToday[0].distanceKm} km en {runToday[0].durationMin} min</span>
+              </div>
             ) : (
-              <Btn variant="primary" className="w-full mt-3" onClick={() => nav.push({ name: 'run' })}>Abrir cronómetro / registrar</Btn>
+              <button type="button" className="liquid-sky w-full mt-4 min-h-[54px] rounded-full font-semibold text-[17px] inline-flex items-center justify-center gap-2" onClick={() => nav.push({ name: 'run' })}><Timer size={19} /> Abrir cronómetro</button>
             )}
-          </Card>
+          </Hero>
         ) : (
-          <Card>
-            <div className="text-xl font-bold">😴 Descanso</div>
-            <div className="text-sm text-neutral-400 mt-1">El músculo crece descansando. Camina 30 min (cuenta como actividad), come tu proteína y duerme 7 h o más.</div>
+          <Hero tone="teal" eyebrow="Descanso">
+            <div className="text-[26px] leading-tight font-bold tracking-tight mt-1 flex items-center gap-2"><Moon size={24} className="text-teal-200" /> Hoy recuperas</div>
+            <div className="text-sm text-white/65 mt-2">El músculo crece descansando. Camina 30 min (cuenta como actividad), come tu proteína y duerme 7 h o más.</div>
             {(() => {
               const tm = todaysDay(days, parseYmd(addDays(today, 1)))
-              return tm && tm.type !== 'rest' ? <div className="text-sm mt-2">Mañana: <b>{tm.type === 'run' ? '🏃 ' : '🏋️ '}{tm.name}</b></div> : null
+              return tm && tm.type !== 'rest' ? <div className="mt-3"><Chip>Mañana · {tm.name}</Chip></div> : null
             })()}
-          </Card>
+          </Hero>
         )}
         {!active && (
-          <>
-            <Btn className="w-full mt-2" onClick={startFree}>🧑‍🏫 Sesión con el profe (vas agregando)</Btn>
-            <Btn className="w-full mt-2" onClick={() => setPickOpen(true)}>Elegir otra sesión</Btn>
-          </>
+          <div className="grid grid-cols-2 gap-2 mt-2.5">
+            <Btn className="w-full !px-3" onClick={startFree}><GraduationCap size={18} className="text-lime-300 shrink-0" /> Con el profe</Btn>
+            <Btn className="w-full !px-3" onClick={() => setPickOpen(true)}><Dumbbell size={18} className="text-white/70 shrink-0" /> Otra sesión</Btn>
+          </div>
         )}
       </div>
 
@@ -289,7 +303,7 @@ export default function Today() {
           <Alert tone="good" title="Bienvenido a tu app, JD" onDismiss={() => setKV('dismissed', { ...dismissed, welcome: 'x' })}>
             <ol className="list-decimal pl-4 space-y-1">
               <li>Toca <b>Empezar sesión</b> el día que toque. Anota peso y reps; al marcar ✓ arranca el descanso.</li>
-              <li>El primer día pide que te ayuden a regular las máquinas y guárdalo con <b>📌 Anotar ajuste</b>.</li>
+              <li>Con el profe, usa <b>Con el profe</b>: vas agregando cada máquina cuando te la mande.</li>
               <li>En <b>Más → Ajustes</b> agrega los recordatorios a tu calendario.</li>
               <li>Anota tu comida con la mano y marca agua y creatina aquí abajo.</li>
             </ol>
@@ -300,10 +314,10 @@ export default function Today() {
       {/* sueño en un toque, por la mañana */}
       {log.sleepHours == null && nowD.getHours() >= 5 && nowD.getHours() < 13 && (
         <Card className="mt-4">
-          <div className="font-semibold mb-2">😴 ¿Cuántas horas dormiste?</div>
+          <div className="font-semibold mb-2.5 flex items-center gap-2"><Moon size={18} className="text-teal-200" /> ¿Cuántas horas dormiste?</div>
           <div className="grid grid-cols-6 gap-1.5">
             {[5, 6, 6.5, 7, 7.5, 8].map((h) => (
-              <button key={h} type="button" className="h-11 rounded-lg bg-neutral-800 active:bg-neutral-700" onClick={() => patchDayLog(today, (d) => ({ ...d, sleepHours: h, habits: { ...d.habits, sueno: h >= 7 } }))}>{h}</button>
+              <button key={h} type="button" className="h-11 rounded-full bg-white/[0.08] border border-white/[0.07] num font-semibold active:bg-white/[0.16]" onClick={() => patchDayLog(today, (d) => ({ ...d, sleepHours: h, habits: { ...d.habits, sueno: h >= 7 } }))}>{h}</button>
             ))}
           </div>
         </Card>
@@ -312,7 +326,7 @@ export default function Today() {
       {/* alertas */}
       {visible.length > 0 && (
         <Section title="Para ti">
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {shown.map((a) => (
               <Alert key={a.id} tone={a.tone} title={a.title} actions={a.actions} onDismiss={() => dismiss(a.id)}>{a.body}</Alert>
             ))}
@@ -323,34 +337,33 @@ export default function Today() {
         </Section>
       )}
 
-      {/* resumen del día */}
+      {/* resumen del día: anillos */}
       <Section title="Hoy">
         <Card>
-          <button type="button" className="w-full text-left" onClick={() => nav.setTab('comida')}>
-            <div className="flex justify-between items-baseline mb-1">
-              <span className="font-semibold">🥩 Proteína</span>
-              <span className="tabular-nums"><b>{protein}</b> / {target.min}–{target.max} g</span>
+          <button type="button" className="w-full text-left flex items-center gap-4 no-press" onClick={() => nav.setTab('comida')}>
+            <div className="relative h-[116px] w-[116px] shrink-0">
+              <div className="absolute inset-0"><Ring value={protein} max={target.min} size={116} stroke={12} color="#a3e635" /></div>
+              <div className="absolute inset-[15px]"><Ring value={log.water} max={settings.waterGlasses} size={86} stroke={12} color="#38bdf8" /></div>
+              <div className="absolute inset-[30px]"><Ring value={habitsDone} max={Math.max(1, settings.habits.length)} size={56} stroke={12} color="#fbbf24" /></div>
             </div>
-            <Bar value={protein} max={target.max} marker={target.min} color={protein >= target.min ? 'bg-emerald-500' : 'bg-lime-400'} />
-            <div className="text-xs text-neutral-500 mt-1">{protein >= target.min ? '✓ Meta cumplida' : proteinHint(target.min - protein, nowD.getHours())}</div>
+            <div className="flex-1 min-w-0 space-y-2.5">
+              <RingRow dot="bg-lime-400" label="Proteína" value={String(protein)} unit={`/ ${target.min} g`} />
+              <RingRow dot="bg-sky-400" label="Agua" value={liters.toFixed(1)} unit={`/ ${litersGoal.toFixed(1)} L`} />
+              <RingRow dot="bg-amber-400" label="Hábitos" value={String(habitsDone)} unit={`/ ${settings.habits.length}`} />
+            </div>
           </button>
+          <div className="text-xs text-white/50 mt-3 px-0.5">{protein >= target.min ? '✓ Meta de proteína cumplida' : proteinHint(target.min - protein, nowD.getHours())}</div>
 
-          <div className="mt-4">
-            <div className="flex justify-between items-center">
-              <span className="font-semibold">💧 Agua</span>
-              <span className="text-sm text-neutral-400 tabular-nums">{((log.water * settings.glassMl) / 1000).toFixed(2)} / {((settings.waterGlasses * settings.glassMl) / 1000).toFixed(1)} L</span>
+          <div className="mt-4 flex items-center gap-2">
+            <button type="button" className="h-12 w-12 shrink-0 rounded-full bg-white/[0.08] border border-white/[0.08] text-2xl active:bg-white/[0.16]" aria-label="Quitar un vaso" onClick={() => patchDayLog(today, (d) => ({ ...d, water: Math.max(0, d.water - 1) }))}>−</button>
+            <div className="flex-1 flex flex-wrap gap-1">
+              {Array.from({ length: Math.max(settings.waterGlasses, log.water) }, (_, i) => (
+                <span key={i} className={`h-7 w-[14px] rounded-full transition-[background-color,box-shadow] duration-300 ${i < log.water ? 'liquid-sky' : 'bg-white/[0.07] shadow-[inset_0_1px_2px_rgb(0_0_0/0.35)]'}`} />
+              ))}
             </div>
-            <div className="flex items-center gap-2 mt-2">
-              <button type="button" className="h-12 w-12 rounded-xl bg-neutral-800 text-2xl" onClick={() => patchDayLog(today, (d) => ({ ...d, water: Math.max(0, d.water - 1) }))}>−</button>
-              <div className="flex-1 flex flex-wrap gap-1">
-                {Array.from({ length: Math.max(settings.waterGlasses, log.water) }, (_, i) => (
-                  <span key={i} className={`h-6 w-5 rounded-sm ${i < log.water ? 'bg-sky-400' : 'bg-neutral-800'}`} />
-                ))}
-              </div>
-              <button type="button" className="h-12 w-16 rounded-xl bg-sky-600 text-xl font-bold" onClick={() => patchDayLog(today, (d) => ({ ...d, water: d.water + 1 }))}>+1</button>
-            </div>
-            {todayDay?.type === 'run' && <div className="text-xs text-neutral-500 mt-1">Hoy corres: toma más de lo normal.</div>}
+            <button type="button" className="liquid-sky h-12 px-4 shrink-0 rounded-full text-[17px] font-bold inline-flex items-center gap-1" onClick={() => patchDayLog(today, (d) => ({ ...d, water: d.water + 1 }))}><Droplet size={17} strokeWidth={2.6} /> +1</button>
           </div>
+          {todayDay?.type === 'run' && <div className="text-xs text-white/45 mt-1.5">Hoy corres: toma más de lo normal.</div>}
 
           <div className="mt-4 space-y-2">
             {settings.habits.map((h) => (
@@ -413,4 +426,37 @@ function proteinHint(missing: number, hour: number): string {
 
 function dayLabel(d: RoutineDay): string {
   return d.weekday == null ? (d.id.startsWith('profe') ? 'con el profe' : 'extra') : ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.weekday]
+}
+
+const HERO_TINT = { lime: '163 230 53', sky: '56 189 248', teal: '45 212 191' }
+
+/** Tarjeta principal del día: vidrio con luz del color de lo que toca. */
+function Hero({ tone, eyebrow, children }: { tone: keyof typeof HERO_TINT; eyebrow: string; children: ReactNode }) {
+  const t = HERO_TINT[tone]
+  return (
+    <div
+      className="relative overflow-hidden rounded-[30px] rim p-5 border animate-rise"
+      style={{
+        background: `radial-gradient(120% 95% at 0% 0%, rgb(${t} / 0.24), transparent 58%), linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03))`,
+        borderColor: `rgb(${t} / 0.2)`,
+        boxShadow: `inset 0 1px 0 rgb(255 255 255 / 0.12), 0 26px 56px -30px rgb(${t} / 0.5)`,
+      }}
+    >
+      <div className="text-[13px] font-semibold uppercase tracking-[0.09em]" style={{ color: `rgb(${t})` }}>{eyebrow}</div>
+      {children}
+    </div>
+  )
+}
+
+function RingRow({ dot, label, value, unit }: { dot: string; label: string; value: string; unit: string }) {
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 text-[13px] text-white/55"><span className={`h-2 w-2 rounded-full ${dot}`} />{label}</div>
+      <div className="leading-tight"><span className="text-[22px] font-semibold num">{value}</span> <span className="text-sm text-white/45 num">{unit}</span></div>
+    </div>
+  )
+}
+
+function Check2() {
+  return <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 }

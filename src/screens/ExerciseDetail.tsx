@@ -1,5 +1,6 @@
 // Detalle de un ejercicio: récord, gráficos de peso máximo, volumen y 1RM estimado, e historial.
 import { useState } from 'react'
+import { Play } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { db } from '../db/db'
@@ -29,7 +30,7 @@ export default function ExerciseDetail({ id }: { id: string }) {
   const recent = [...sessions].sort((a, b) => b.startedAt - a.startedAt)
   const lastEntry = recent.map((s) => ({ s, e: s.exercises.find((x) => x.exerciseId === id && !x.skipped) })).find((x) => x.e)
   const sugg = lastEntry?.e ? progressionSuggestion(lastEntry.e, ex) : null
-  const tip = { contentStyle: { background: '#171717', border: '1px solid #404040' } }
+  const tip = { contentStyle: { background: 'rgba(22,25,31,0.85)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', boxShadow: '0 12px 30px -10px rgba(0,0,0,0.7)' } }
   const isTime = ex.kind === 'time'
   const bodyweight = h.every((p) => p.maxWeight === 0)
 
@@ -57,14 +58,14 @@ export default function ExerciseDetail({ id }: { id: string }) {
               <Card className="h-60 p-2 mt-2">
                 <ResponsiveContainer width="100%" height="100%">
                   {chart === 'peso' ? (
-                    <LineChart data={rows}><CartesianGrid stroke="#262626" vertical={false} /><XAxis dataKey="fecha" stroke="#737373" fontSize={12} /><YAxis stroke="#737373" fontSize={12} width={36} domain={['auto', 'auto']} /><Tooltip {...tip} /><Legend />
+                    <LineChart data={rows}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="fecha" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} /><YAxis stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} width={36} domain={['auto', 'auto']} /><Tooltip {...tip} /><Legend />
                       {bodyweight ? <Line isAnimationActive={false} dataKey="reps" name="reps totales" stroke="#a3e635" strokeWidth={3} /> : <>
                         <Line isAnimationActive={false} dataKey="maximo" name="peso máx." stroke="#a3e635" strokeWidth={3} />
                         <Line isAnimationActive={false} dataKey="e1rm" name="1RM est." stroke="#38bdf8" strokeDasharray="4 3" />
                       </>}
                     </LineChart>
                   ) : (
-                    <LineChart data={rows}><CartesianGrid stroke="#262626" vertical={false} /><XAxis dataKey="fecha" stroke="#737373" fontSize={12} /><YAxis stroke="#737373" fontSize={12} width={44} /><Tooltip {...tip} /><Line isAnimationActive={false} dataKey="volumen" stroke="#f59e0b" strokeWidth={3} /></LineChart>
+                    <LineChart data={rows}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="fecha" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} /><YAxis stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} width={44} /><Tooltip {...tip} /><Line isAnimationActive={false} dataKey="volumen" stroke="#f59e0b" strokeWidth={3} /></LineChart>
                   )}
                 </ResponsiveContainer>
               </Card>
@@ -75,8 +76,8 @@ export default function ExerciseDetail({ id }: { id: string }) {
         <Section title="Videos" right={<button type="button" className="text-sm text-lime-400 min-h-[40px] px-2" onClick={() => setAddVideo(true)}>+ Guardar video</button>}>
           {videos.length > 0 && <div className="mb-2"><VideoList videos={videos} /></div>}
           <div className="grid grid-cols-2 gap-2">
-            <a href={tiktokUrl(ex.tiktokQuery)} target="_blank" rel="noreferrer" className="min-h-[48px] rounded-xl bg-neutral-800 flex items-center justify-center">▶ TikTok</a>
-            <a href={youtubeUrl(ex.youtubeQuery || ex.tiktokQuery)} target="_blank" rel="noreferrer" className="min-h-[48px] rounded-xl bg-neutral-800 flex items-center justify-center">▶ YouTube</a>
+            <a href={tiktokUrl(ex.tiktokQuery)} target="_blank" rel="noreferrer" className="min-h-[48px] rounded-full bg-white/[0.08] border border-white/[0.08] flex items-center justify-center gap-1.5"><Play size={14} fill="currentColor" /> TikTok</a>
+            <a href={youtubeUrl(ex.youtubeQuery || ex.tiktokQuery)} target="_blank" rel="noreferrer" className="min-h-[48px] rounded-full bg-white/[0.08] border border-white/[0.08] flex items-center justify-center gap-1.5"><Play size={14} fill="currentColor" /> YouTube</a>
           </div>
         </Section>
 

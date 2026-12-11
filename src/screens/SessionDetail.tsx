@@ -1,7 +1,8 @@
 // Resumen de una sesión terminada: duración, series, volumen, récords y qué hacer la próxima vez.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, saveSettings } from '../db/db'
-import { Alert, Btn, Card, Header, Section, Stat } from '../components/ui'
+import { Alert, Btn, Card, CountUp, Header, Section, Stat } from '../components/ui'
+import { Trophy } from 'lucide-react'
 import { useNav } from '../lib/nav'
 import { exerciseHistory, fmtKg } from '../lib/calc'
 import { progressionSuggestion, recoveryCheck } from '../lib/rules'
@@ -68,12 +69,12 @@ export default function SessionDetail({ id }: { id: string }) {
   return (
     <div className="pb-24">
       <Header title={s.dayName} sub={cap(prettyDate(s.date))} onBack={nav.pop} />
-      <div className="p-3">
-        {prs.length > 0 && <div className="rounded-2xl bg-lime-400 text-black p-4 text-center text-lg font-bold mb-3">🏆 ¡{prs.length} récord(s) nuevo(s)!</div>}
+      <div className="p-3 stagger">
+        {prs.length > 0 && <div className="liquid-lime animate-ring-pulse rounded-[24px] p-4 text-center text-lg font-bold mb-3 flex items-center justify-center gap-2"><Trophy size={22} /> ¡{prs.length} récord(s) nuevo(s)!</div>}
         <div className="grid grid-cols-3 gap-2">
-          <Stat label="Duración" value={fmtDuration(s.durationSec ?? 0)} />
-          <Stat label="Series" value={s.totalSets ?? 0} />
-          <Stat label="Volumen" value={(s.volume ?? 0) >= 1000 ? `${((s.volume ?? 0) / 1000).toFixed(1)} t` : `${s.volume ?? 0} kg`} sub="peso × reps" />
+          <Stat label="Duración" value={<CountUp value={s.durationSec ?? 0} format={(n) => fmtDuration(n)} />} />
+          <Stat label="Series" value={<CountUp value={s.totalSets ?? 0} />} />
+          <Stat label="Volumen" value={<CountUp value={s.volume ?? 0} format={(n) => (s.volume ?? 0) >= 1000 ? `${(n / 1000).toFixed(1)} t` : `${Math.round(n)} kg`} />} sub="peso × reps" />
         </div>
         {(s.energy || s.elbowPain != null) && (
           <p className="text-sm text-neutral-400 mt-2">
@@ -121,7 +122,7 @@ export default function SessionDetail({ id }: { id: string }) {
             {s.exercises.map((e) => {
               const ex = exMap.get(e.exerciseId)
               return (
-                <Card key={e.key} onClick={() => nav.push({ name: 'exercise', id: e.exerciseId })}>
+                <Card key={e.key} className={e.skipped ? 'opacity-45' : ''} onClick={() => nav.push({ name: 'exercise', id: e.exerciseId })}>
                   <div className="font-semibold">{ex?.name ?? e.exerciseId}{e.skipped ? ' (saltado)' : ''}</div>
                   {!e.skipped && <div className="text-sm text-neutral-400">{summarize(e.sets, ex)}</div>}
                   {e.note && <div className="text-xs text-neutral-500">📝 {e.note}</div>}

@@ -103,7 +103,7 @@ function Stopwatch({ plan, onSave }: { plan: { trotMin: number; walkMin: number 
   return (
     <div className="mt-3">
       <div className="text-center py-4">
-        <div className="text-6xl font-bold tabular-nums">{fmtDuration(elapsed / 1000)}</div>
+        <div className="text-[64px] leading-none font-semibold num tracking-[-0.04em] drop-shadow-[0_0_24px_rgb(56_189_248/0.35)]">{fmtDuration(elapsed / 1000)}</div>
         {w.intervals && cycle > 0 && (elapsed > 0 || running) && (
           <div className={`mt-3 rounded-2xl p-3 text-2xl font-bold ${trotting ? 'bg-lime-400 text-black' : 'bg-sky-600 text-white'}`}>
             {trotting ? '🏃 TROTA' : '🚶 CAMINA'} · {fmtDuration(phaseLeft / 1000)}
@@ -218,14 +218,14 @@ function RunHistory({ runs }: { runs: Run[] }) {
       <Section title="Km por semana">
         <Card className="h-52 p-2">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={weekly}><CartesianGrid stroke="#262626" vertical={false} /><XAxis dataKey="semana" stroke="#737373" fontSize={12} /><YAxis stroke="#737373" fontSize={12} width={28} /><Tooltip contentStyle={{ background: '#171717', border: '1px solid #404040' }} /><RBar isAnimationActive={false} dataKey="km" fill="#a3e635" radius={[4, 4, 0, 0]} /></BarChart>
+            <BarChart data={weekly}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="semana" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} /><YAxis stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} width={28} /><Tooltip contentStyle={{ background: 'rgba(22,25,31,0.85)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }} /><RBar isAnimationActive={false} dataKey="km" fill="#a3e635" radius={[4, 4, 0, 0]} /></BarChart>
           </ResponsiveContainer>
         </Card>
       </Section>
       <Section title="Ritmo semanal (min/km, más bajo es mejor)">
         <Card className="h-52 p-2">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={weekly}><CartesianGrid stroke="#262626" vertical={false} /><XAxis dataKey="semana" stroke="#737373" fontSize={12} /><YAxis stroke="#737373" fontSize={12} width={32} reversed domain={['auto', 'auto']} tickFormatter={(v) => formatPace(v)} /><Tooltip contentStyle={{ background: '#171717', border: '1px solid #404040' }} formatter={(v) => formatPace(Number(v))} /><Line isAnimationActive={false} dataKey="ritmo" stroke="#38bdf8" strokeWidth={2} dot connectNulls /></LineChart>
+            <LineChart data={weekly}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="semana" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} /><YAxis stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} width={32} reversed domain={['auto', 'auto']} tickFormatter={(v) => formatPace(v)} /><Tooltip contentStyle={{ background: 'rgba(22,25,31,0.85)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }} formatter={(v) => formatPace(Number(v))} /><Line isAnimationActive={false} dataKey="ritmo" stroke="#38bdf8" strokeWidth={2} dot connectNulls /></LineChart>
           </ResponsiveContainer>
         </Card>
       </Section>

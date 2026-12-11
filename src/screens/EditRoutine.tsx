@@ -56,7 +56,7 @@ export function EditRoutine() {
                 <button type="button" className="h-9 w-10 rounded-lg bg-neutral-800" onClick={() => moveDay(i, -1)}>↑</button>
                 <button type="button" className="h-9 w-10 rounded-lg bg-neutral-800" onClick={() => moveDay(i, 1)}>↓</button>
               </div>
-              <button type="button" className="h-12 w-12 rounded-xl bg-neutral-800" onClick={() => setEditDay(d)}>⚙️</button>
+              <button type="button" className="h-12 w-12 rounded-full bg-neutral-800" onClick={() => setEditDay(d)}>⚙️</button>
             </div>
           </Card>
         ))}
@@ -161,7 +161,7 @@ export function EditDay({ dayId }: { dayId: string }) {
                   <button type="button" className="h-9 w-10 rounded-lg bg-neutral-800" onClick={() => move(i, -1)}>↑</button>
                   <button type="button" className="h-9 w-10 rounded-lg bg-neutral-800" onClick={() => move(i, 1)}>↓</button>
                 </div>
-                <button type="button" className="h-12 w-12 rounded-xl bg-neutral-800" onClick={() => remove(it)}>🗑</button>
+                <button type="button" className="h-12 w-12 rounded-full bg-neutral-800" onClick={() => remove(it)}>🗑</button>
               </div>
             </Card>
           )
@@ -173,7 +173,7 @@ export function EditDay({ dayId }: { dayId: string }) {
         <Btn className="w-full mb-3" variant="primary" onClick={addNew}>+ Crear ejercicio nuevo</Btn>
         <div className="space-y-2">
           {[...exercises].sort((a, b) => a.name.localeCompare(b.name)).map((x) => (
-            <button key={x.id} type="button" onClick={() => add(x.id)} className="w-full min-h-[48px] rounded-xl bg-neutral-800 px-3 text-left">{x.name} <span className="text-sm text-neutral-500">· {muscleLabel(x.muscle)}</span></button>
+            <button key={x.id} type="button" onClick={() => add(x.id)} className="w-full min-h-[48px] rounded-2xl bg-neutral-800 px-3 text-left">{x.name} <span className="text-sm text-neutral-500">· {muscleLabel(x.muscle)}</span></button>
           ))}
         </div>
       </Sheet>

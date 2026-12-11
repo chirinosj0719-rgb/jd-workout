@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, uid } from '../db/db'
 import type { Favorite, Meal, MealSlot } from '../db/types'
-import { Bar, Btn, Card, Check, Field, Section, Sheet, Stepper, inputCls } from '../components/ui'
+import { Bar, Btn, Card, Check, Field, PageTitle, Section, Sheet, Stepper, inputCls } from '../components/ui'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useProteinTarget, useSettings, useToday } from '../lib/hooks'
 import { PROTEIN_PER_EGG, PROTEIN_PER_PALM, portionTargets, portionTotals, proteinFromMeals } from '../lib/calc'
 import { addDays, cap, prettyDate } from '../lib/dates'
@@ -62,16 +63,18 @@ export default function FoodScreen() {
   }
 
   return (
-    <div className="p-3 pb-28">
-      <div className="pt-safe" />
-      <div className="flex items-center justify-between mt-2">
-        <button type="button" className="h-11 w-11 rounded-xl bg-neutral-800" onClick={() => setDate(addDays(date, -1))}>‹</button>
-        <div className="text-center">
-          <h1 className="text-xl font-bold">{date === today ? 'Comida de hoy' : cap(prettyDate(date))}</h1>
-          {date !== today && <button type="button" className="text-sm text-lime-400" onClick={() => setDate(today)}>Volver a hoy</button>}
-        </div>
-        <button type="button" className="h-11 w-11 rounded-xl bg-neutral-800 disabled:opacity-30" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}>›</button>
-      </div>
+    <div className="px-3 pb-32">
+      <PageTitle
+        eyebrow={date === today ? 'Hoy' : 'Otro día'}
+        title={date === today ? 'Comida' : cap(prettyDate(date))}
+        right={
+          <div className="flex items-center gap-1.5 pb-1">
+            <button type="button" className="h-11 w-11 rounded-full bg-white/[0.08] border border-white/[0.08] flex items-center justify-center active:bg-white/[0.16]" aria-label="Día anterior" onClick={() => setDate(addDays(date, -1))}><ChevronLeft size={22} /></button>
+            <button type="button" className="h-11 w-11 rounded-full bg-white/[0.08] border border-white/[0.08] flex items-center justify-center active:bg-white/[0.16] disabled:opacity-30" aria-label="Día siguiente" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}><ChevronRight size={22} /></button>
+          </div>
+        }
+      />
+      {date !== today && <button type="button" className="text-sm text-lime-300 px-1.5 min-h-[32px]" onClick={() => setDate(today)}>Volver a hoy</button>}
 
       <Card className="mt-3">
         <div className="flex justify-between items-baseline mb-1">
@@ -115,7 +118,7 @@ export default function FoodScreen() {
                 <button type="button" className="w-full text-left" onClick={() => setOpen(isOpen ? null : slot)}>
                   <div className="flex justify-between items-center">
                     <div>
-                      <div className="font-bold">{empty ? '○' : '✓'} {label}</div>
+                      <div className="font-bold flex items-center gap-2"><span className={`h-5 w-5 rounded-full flex items-center justify-center text-[11px] ${empty ? 'border-2 border-white/25' : 'liquid-green'}`}>{empty ? '' : '✓'}</span>{label}</div>
                       <div className="text-xs text-neutral-500">{time}</div>
                     </div>
                     <div className="text-right text-sm text-neutral-400">
@@ -179,11 +182,11 @@ export default function FoodScreen() {
         <div className="space-y-2">
           {[...favorites].sort((a, b) => Number(b.slot === favFor) - Number(a.slot === favFor)).map((f) => (
             <div key={f.id} className="flex gap-2">
-              <button type="button" onClick={() => favFor && applyFav(f, favFor)} className="flex-1 min-h-[56px] rounded-xl bg-neutral-800 px-3 py-2 text-left active:bg-neutral-700">
+              <button type="button" onClick={() => favFor && applyFav(f, favFor)} className="flex-1 min-h-[56px] rounded-2xl bg-neutral-800 px-3 py-2 text-left active:bg-neutral-700">
                 <div className="font-semibold">{f.name}</div>
                 <div className="text-xs text-neutral-400">{f.palms}P · {f.fists}V · {f.cups}C · {f.thumbs}G{f.extraProtein ? ` · +${f.extraProtein} g` : ''}</div>
               </button>
-              <button type="button" className="w-12 rounded-xl bg-neutral-800 text-neutral-400" onClick={() => { if (confirm(`¿Borrar "${f.name}"?`)) void db.favorites.delete(f.id) }}>🗑</button>
+              <button type="button" className="w-12 rounded-full bg-neutral-800 text-neutral-400" onClick={() => { if (confirm(`¿Borrar "${f.name}"?`)) void db.favorites.delete(f.id) }}>🗑</button>
             </div>
           ))}
         </div>

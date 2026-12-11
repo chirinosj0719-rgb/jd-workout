@@ -81,31 +81,48 @@ export function TimerProvider({ children, sound, vibration }: { children: ReactN
   )
 }
 
-/** Barra flotante del descanso: aparece encima de la barra de navegación. */
+/** Cápsula flotante del descanso: anillo que se vacía, números grandes y ±15 s. */
 export function RestBar({ bottomOffset = 0 }: { bottomOffset?: number }) {
   const t = useRestTimer()
   if (!t.endAt && !t.finishedAt) return null
+  const pos = { bottom: `calc(${bottomOffset + 8}px + env(safe-area-inset-bottom))` }
   if (!t.endAt && t.finishedAt) {
     return (
-      <div className="fixed left-2 right-2 z-40 rounded-2xl bg-lime-400 text-black p-3 text-center text-xl font-bold shadow-lg" style={{ bottom: `calc(${bottomOffset + 8}px + env(safe-area-inset-bottom))` }} onClick={t.stop}>
-        ¡Descanso terminado! A la siguiente serie 💪
+      <div className="fixed inset-x-3 z-40 mx-auto max-w-md" style={pos}>
+        <button type="button" onClick={t.stop} className="liquid-lime animate-ring-pulse w-full rounded-full px-5 py-4 text-center text-lg font-bold">
+          ¡Descanso terminado! A la siguiente serie
+        </button>
       </div>
     )
   }
   const m = Math.floor(t.remaining / 60)
   const s = t.remaining % 60
-  const pct = t.total ? (t.remaining / t.total) * 100 : 0
+  const frac = t.total ? t.remaining / t.total : 0
+  const size = 52
+  const r = (size - 6) / 2
+  const c = 2 * Math.PI * r
+  const low = t.remaining <= 10
+  const pill = 'h-11 min-w-[52px] px-3 rounded-full bg-white/[0.09] border border-white/[0.08] text-[15px] font-semibold num active:bg-white/[0.16]'
   return (
-    <div className="fixed left-2 right-2 z-40 rounded-2xl bg-neutral-800 border border-neutral-600 shadow-lg overflow-hidden" style={{ bottom: `calc(${bottomOffset + 8}px + env(safe-area-inset-bottom))` }}>
-      <div className="h-1.5 bg-lime-400" style={{ width: `${pct}%` }} />
-      <div className="flex items-center gap-2 p-2">
-        <div className="flex-1 pl-2">
-          <div className="text-xs text-neutral-400">Descanso{t.label ? ` · ${t.label}` : ''}</div>
-          <div className="text-3xl font-bold tabular-nums">{m}:{String(s).padStart(2, '0')}</div>
+    <div className="fixed inset-x-3 z-40 mx-auto max-w-md animate-rise" style={pos}>
+      <div className="glass-chrome rim rounded-full flex items-center gap-2 p-1.5 pr-2">
+        <div className="relative shrink-0" style={{ width: size, height: size }}>
+          <svg width={size} height={size} className="-rotate-90">
+            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth={5} />
+            <circle
+              cx={size / 2} cy={size / 2} r={r} fill="none" stroke={low ? '#fbbf24' : '#a3e635'} strokeWidth={5} strokeLinecap="round"
+              strokeDasharray={c} strokeDashoffset={c * (1 - frac)}
+              style={{ transition: 'stroke-dashoffset 260ms linear, stroke 300ms ease' }}
+            />
+          </svg>
         </div>
-        <button type="button" className="h-12 w-14 rounded-xl bg-neutral-700 text-lg" onClick={() => t.add(-15)}>−15</button>
-        <button type="button" className="h-12 w-14 rounded-xl bg-neutral-700 text-lg" onClick={() => t.add(15)}>+15</button>
-        <button type="button" className="h-12 px-3 rounded-xl bg-neutral-600 text-lg" onClick={t.stop}>Saltar</button>
+        <div className="flex-1 min-w-0 leading-none">
+          <div className={`text-[28px] font-semibold num ${low ? 'text-amber-300' : ''}`}>{m}:{String(s).padStart(2, '0')}</div>
+          <div className="text-[11px] text-white/50 truncate mt-1">Descanso{t.label ? ` · ${t.label}` : ''}</div>
+        </div>
+        <button type="button" className={pill} onClick={() => t.add(-15)} aria-label="Restar 15 segundos">−15</button>
+        <button type="button" className={pill} onClick={() => t.add(15)} aria-label="Sumar 15 segundos">+15</button>
+        <button type="button" className="h-11 px-4 rounded-full bg-white/[0.16] border border-white/[0.12] text-[15px] font-semibold active:bg-white/25" onClick={t.stop}>Saltar</button>
       </div>
     </div>
   )

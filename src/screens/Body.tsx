@@ -101,14 +101,14 @@ function BodyCharts({ body }: { body: BodyEntry[] }) {
   const weights = movingAverage(body.filter((b) => b.weight != null).map((b) => ({ date: b.date, value: b.weight as number })))
     .map((p) => ({ fecha: shortDate(p.date), peso: p.value, media: p.avg }))
   const waists = body.filter((b) => b.waist != null).sort((a, b) => a.date.localeCompare(b.date)).map((b) => ({ fecha: shortDate(b.date), cintura: b.waist }))
-  const tip = { contentStyle: { background: '#171717', border: '1px solid #404040' } }
+  const tip = { contentStyle: { background: 'rgba(22,25,31,0.85)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', boxShadow: '0 12px 30px -10px rgba(0,0,0,0.7)' } }
   return (
     <div className="mt-3">
       <Section title="Peso y media móvil de 7 días">
         {weights.length < 2 ? <Empty>Necesitas al menos 2 pesajes.</Empty> : (
           <Card className="h-64 p-2">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={weights}><CartesianGrid stroke="#262626" vertical={false} /><XAxis dataKey="fecha" stroke="#737373" fontSize={12} /><YAxis stroke="#737373" fontSize={12} width={36} domain={['dataMin - 1', 'dataMax + 1']} /><Tooltip {...tip} /><Legend /><Line isAnimationActive={false} dataKey="peso" stroke="#737373" dot /><Line isAnimationActive={false} dataKey="media" name="media 7 d" stroke="#a3e635" strokeWidth={3} dot={false} /></LineChart>
+              <LineChart data={weights}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="fecha" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} /><YAxis stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} width={36} domain={['dataMin - 1', 'dataMax + 1']} /><Tooltip {...tip} /><Legend /><Line isAnimationActive={false} dataKey="peso" stroke="rgba(255,255,255,0.45)" dot /><Line isAnimationActive={false} dataKey="media" name="media 7 d" stroke="#a3e635" strokeWidth={3} dot={false} /></LineChart>
             </ResponsiveContainer>
           </Card>
         )}
@@ -117,7 +117,7 @@ function BodyCharts({ body }: { body: BodyEntry[] }) {
         {waists.length < 2 ? <Empty>Necesitas al menos 2 medidas de cintura.</Empty> : (
           <Card className="h-56 p-2">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={waists}><CartesianGrid stroke="#262626" vertical={false} /><XAxis dataKey="fecha" stroke="#737373" fontSize={12} /><YAxis stroke="#737373" fontSize={12} width={36} domain={['dataMin - 1', 'dataMax + 1']} /><Tooltip {...tip} /><Line isAnimationActive={false} dataKey="cintura" stroke="#38bdf8" strokeWidth={3} dot /></LineChart>
+              <LineChart data={waists}><CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} /><XAxis dataKey="fecha" stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} /><YAxis stroke="rgba(255,255,255,0.4)" tickLine={false} axisLine={false} fontSize={12} width={36} domain={['dataMin - 1', 'dataMax + 1']} /><Tooltip {...tip} /><Line isAnimationActive={false} dataKey="cintura" stroke="#38bdf8" strokeWidth={3} dot /></LineChart>
             </ResponsiveContainer>
           </Card>
         )}

@@ -1,8 +1,9 @@
 // Pestaña Rutina: la semana completa, empezar cualquier día y entrar al editor.
 import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { Btn, Card, Section } from '../components/ui'
+import { Btn, Card, PageTitle, Section } from '../components/ui'
 import { useNav } from '../lib/nav'
 import { cap, dayName } from '../lib/dates'
 import { startSession } from '../lib/sessions'
@@ -25,13 +26,9 @@ export default function RoutineScreen() {
   const openId = open ?? todayId
 
   return (
-    <div className="p-3 pb-28">
-      <div className="pt-safe" />
-      <div className="flex items-center justify-between mt-2 px-1">
-        <h1 className="text-2xl font-bold">Rutina</h1>
-        <Btn small onClick={() => nav.push({ name: 'editRoutine' })}>✏️ Editar</Btn>
-      </div>
-      <p className="text-sm text-neutral-400 px-1 mt-1">Todo al fallo · 8–12 reps en los grandes, 10–15 en los aislados · descanso 1–2 min.</p>
+    <div className="px-3 pb-32">
+      <PageTitle title="Rutina" right={<Btn small onClick={() => nav.push({ name: 'editRoutine' })}>Editar</Btn>} />
+      <p className="text-sm text-white/50 px-1.5 mt-1">Todo al fallo · 8–12 reps en los grandes, 10–15 en los aislados · descanso 1–2 min.</p>
 
       <div className="space-y-2 mt-3">
         {days.map((d) => {
@@ -47,7 +44,7 @@ export default function RoutineScreen() {
                     <div className="text-lg font-bold">{d.type === 'run' ? '🏃 ' : d.type === 'rest' ? '😴 ' : ''}{d.name}</div>
                     {d.type === 'gym' && <div className="text-sm text-neutral-400">{its.length} ejercicios · {sets} series</div>}
                   </div>
-                  {d.type === 'gym' && <span className="text-neutral-500">{isOpen ? '▲' : '▼'}</span>}
+                  {d.type === 'gym' && <ChevronDown size={20} className={`text-white/40 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />}
                 </div>
               </button>
               {d.note && isOpen && <p className="text-sm text-neutral-300 mt-2">{d.note}</p>}
@@ -59,7 +56,7 @@ export default function RoutineScreen() {
                       if (!ex) return null
                       const pr = prs.get(ex.id)
                       return (
-                        <li key={it.id} className="rounded-xl bg-neutral-800/60 p-3">
+                        <li key={it.id} className="rounded-2xl bg-neutral-800/60 p-3">
                           <div className="flex justify-between gap-2">
                             <button type="button" className="text-left font-semibold" onClick={() => nav.push({ name: 'exercise', id: ex.id })}>{i + 1}. {ex.name}</button>
                             <span className="text-sm text-neutral-400 shrink-0">{it.sets} × {it.repMin === it.repMax ? `${it.repMin}${ex.kind === 'time' ? ' s' : ''}` : `${it.repMin}–${it.repMax}`}</span>
