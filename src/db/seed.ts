@@ -84,7 +84,7 @@ const PLAN: Record<string, Row[]> = {
     ['pec-deck', 3, 12, 15, 'Brazos un poco doblados. Junta las manos al frente como un aplauso y vuelve lento.'],
   ],
   lunes: [
-    ['flexiones', 2, 10, 20, 'Cuerpo en línea recta, pecho casi al piso. Al fallo.'],
+    ['flexiones', 2, 10, 20, 'Cuerpo en línea recta, pecho casi al piso. Para con 1–2 en reserva.'],
     ['press-banca', 3, ...BIG, 'Omóplatos juntos, baja la barra controlada a la parte baja del pecho.'],
     ['press-inclinado', 3, ...BIG, 'Banco a 30–45°, codos a unos 45° del cuerpo.'],
     ['fondos-pecho', 3, ...BIG, 'Torso inclinado hacia adelante; máquina asistida si no salen.'],
@@ -113,7 +113,7 @@ const PLAN: Record<string, Row[]> = {
     ['elev-laterales', 4, ...ISO, 'Peso ligero, codos un poco doblados.'],
     ['fly-posterior', 4, ...ISO, 'Abre hacia atrás sin encoger los hombros.'],
     ['face-pull', 4, ...ISO, 'Cuerda hacia la frente separando las manos.'],
-    ['elev-piernas', 3, ...ISO, 'Sin balanceo; tobilleras cuando sea fácil. Al fallo.'],
+    ['elev-piernas', 3, ...ISO, 'Sin balanceo; tobilleras cuando sea fácil.'],
     ['crunch-polea', 3, ...ISO, 'Codos hacia los muslos.'],
     ['mountain-climbers', 3, 40, 40, 'Plancha, rodillas al pecho alternando. 40 s.'],
     ['curl-muneca-polea', 2, ...ISO, 'Palma arriba, solo se mueve la muñeca.'],

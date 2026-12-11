@@ -30,7 +30,7 @@ export default function SettingsScreen() {
               <Check label="Sonido al terminar el descanso" checked={s.sound} onChange={(v) => set({ sound: v })} />
               <Check label="Vibrar al terminar" sub="En iPhone la web no puede vibrar; suena el pitido." checked={s.vibrate} onChange={(v) => set({ vibrate: v })} />
               <Check label="Pantalla encendida durante la sesión" checked={s.wakeLock} onChange={(v) => set({ wakeLock: v })} />
-              <Check label="+30 s de descanso en los ejercicios grandes" sub="Press, remos, dominadas, jalón (los de 8–12 reps)" checked={!!s.smartRest} onChange={(v) => set({ smartRest: v })} />
+              <Check label="+30 s de descanso en los ejercicios grandes" sub="Solo en los de 8 reps o menos (press o remo con barra)" checked={!!s.smartRest} onChange={(v) => set({ smartRest: v })} />
             </div>
             <Stepper label="Peso de la barra (calculadora de discos)" value={s.barKg ?? 20} step={2.5} min={0} onChange={(v) => set({ barKg: v })} />
             <Btn small className="mt-3" onClick={() => { unlockAudio(); beep(3) }}>🔊 Probar sonido</Btn>

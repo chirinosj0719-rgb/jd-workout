@@ -61,8 +61,8 @@ export function isStagnant(history: ExercisePerf[]): boolean {
 export const STAGNATION_TIPS = [
   'Duerme 7 h o más estos días.',
   'Prueba una semana bajando 10% el peso y vuelve a subir.',
-  'Cambia el rango: si hacías 8–12, prueba 10–15 un par de semanas.',
-  'Cambia a una variante (mancuerna ↔ barra ↔ máquina).',
+  'Revisa la técnica con la animación: baja en 2 s y aprieta arriba.',
+  'Pídele al profe otra máquina para el mismo músculo un par de semanas.',
 ]
 
 // ---------- 3. Recuperación ----------
