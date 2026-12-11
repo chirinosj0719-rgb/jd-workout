@@ -74,7 +74,9 @@ export async function discardSession(id: string) {
 
 /** Día de pesas siguiente en la rotación, según la última sesión hecha (para retomar si faltaste). */
 export function nextInRotation(days: RoutineDay[], sessions: Session[]): RoutineDay | undefined {
-  const gym = days.filter((d) => d.type === 'gym').sort((a, b) => a.order - b.order)
+  // la rotación es la semana fija; los días extra (con el profe) se eligen a mano
+  const fixed = days.filter((d) => d.type === 'gym' && d.weekday != null)
+  const gym = (fixed.length ? fixed : days.filter((d) => d.type === 'gym')).sort((a, b) => a.order - b.order)
   if (gym.length === 0) return undefined
   const last = sessions.filter((s) => s.status === 'done').sort((a, b) => b.startedAt - a.startedAt)[0]
   if (!last) return gym[0]

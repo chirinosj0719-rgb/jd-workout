@@ -31,3 +31,24 @@ describe('respaldo', () => {
     await expect(restoreBackup({ app: 'otra', version: 1, exportedAt: '', data: { sessions: [] } })).rejects.toThrow()
   })
 })
+
+describe('actualización de rutina', () => {
+  it('a quien ya tenía la app le llega el día con el profe sin pisar sus cambios', async () => {
+    await ensureSeed()
+    // simula una instalación anterior: sin versión, sin el día nuevo, con un ejercicio editado
+    await db.kv.delete('seedVersion')
+    await db.days.delete('profe-1')
+    await db.items.where('dayId').equals('profe-1').delete()
+    await db.exercises.delete('pec-deck')
+    await db.exercises.update('jalon-pecho', { setup: 'asiento en 4' })
+    await ensureSeed()
+    expect(await db.days.get('profe-1')).toBeTruthy()
+    expect(await db.items.where('dayId').equals('profe-1').count()).toBe(7)
+    expect(await db.exercises.get('pec-deck')).toBeTruthy()
+    expect((await db.exercises.get('jalon-pecho'))?.setup).toBe('asiento en 4')
+    // no se vuelve a agregar si lo borras después
+    await db.days.delete('profe-1')
+    await ensureSeed()
+    expect(await db.days.get('profe-1')).toBeUndefined()
+  })
+})

@@ -43,7 +43,7 @@ export default function RoutineScreen() {
               <button type="button" className="w-full text-left" onClick={() => setOpen(isOpen ? '__none__' : d.id)}>
                 <div className="flex justify-between items-center gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs uppercase tracking-wide text-neutral-500">{d.weekday != null ? cap(dayName(d.weekday)) : 'Extra'}{d.id === todayId ? ' · hoy' : ''}</div>
+                    <div className="text-xs uppercase tracking-wide text-neutral-500">{d.weekday != null ? cap(dayName(d.weekday)) : d.id.startsWith('profe') ? 'Con el profe' : 'Extra'}{d.id === todayId ? ' · hoy' : ''}</div>
                     <div className="text-lg font-bold">{d.type === 'run' ? '🏃 ' : d.type === 'rest' ? '😴 ' : ''}{d.name}</div>
                     {d.type === 'gym' && <div className="text-sm text-neutral-400">{its.length} ejercicios · {sets} series</div>}
                   </div>

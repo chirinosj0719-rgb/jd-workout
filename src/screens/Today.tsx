@@ -400,5 +400,5 @@ function proteinHint(missing: number, hour: number): string {
 }
 
 function dayLabel(d: RoutineDay): string {
-  return d.weekday == null ? d.name : ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.weekday]
+  return d.weekday == null ? (d.id.startsWith('profe') ? 'con el profe' : 'extra') : ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.weekday]
 }

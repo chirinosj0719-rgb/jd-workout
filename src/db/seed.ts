@@ -30,9 +30,17 @@ export const SEED_EXERCISES: Exercise[] = [
   { id: 'elev-piernas', name: 'Elevaciones de piernas en silla romana', equipment: 'corporal', muscle: 'abdomen', kind: 'reps', tiktokQuery: 'elevación de piernas silla romana' },
   { id: 'crunch-polea', name: 'Crunch en polea con peso', equipment: 'polea', muscle: 'abdomen', kind: 'reps', tiktokQuery: 'crunch en polea técnica' },
   { id: 'mountain-climbers', name: 'Mountain climbers', equipment: 'corporal', muscle: 'abdomen', kind: 'time', tiktokQuery: 'mountain climbers técnica' },
+  // agregados con el profe (sesión del 10 de diciembre)
+  { id: 'remo-polea', name: 'Remo sentado en polea', equipment: 'polea', muscle: 'espalda', kind: 'reps', tiktokQuery: 'remo sentado en polea técnica correcta', youtubeQuery: 'remo sentado en polea técnica' },
+  { id: 'curl-barra-z', name: 'Curl con barra Z', equipment: 'barra', muscle: 'biceps', kind: 'reps', tiktokQuery: 'curl con barra z técnica correcta' },
+  { id: 'ext-triceps-cuerda', name: 'Extensión de tríceps con cuerda', equipment: 'polea', muscle: 'triceps', kind: 'reps', tiktokQuery: 'extensión de tríceps con cuerda en polea técnica' },
+  { id: 'curl-predicador-maquina', name: 'Curl predicador en máquina', equipment: 'maquina', muscle: 'biceps', kind: 'reps', tiktokQuery: 'curl predicador en máquina técnica' },
+  { id: 'press-hombro-maquina', name: 'Press de hombro en máquina', equipment: 'maquina', muscle: 'hombros', kind: 'reps', tiktokQuery: 'press de hombro en máquina técnica' },
+  { id: 'pec-deck', name: 'Aperturas en máquina (pec deck)', equipment: 'maquina', muscle: 'pecho', kind: 'reps', tiktokQuery: 'pec deck aperturas en máquina técnica' },
 ]
 
 export const SEED_DAYS: RoutineDay[] = [
+  { id: 'profe-1', name: 'Profe 1: espalda + brazos + hombro + pecho', weekday: null, type: 'gym', order: 0, note: 'Lo que hiciste con el profe el jueves 10 de diciembre. Pesos de referencia: remo y jalón 20–25 kg, curl con barra Z de 20 kg (10 por lado). Faltó un ejercicio que no recuerdas, entre el press de hombro y las aperturas: pregúntale al profe y agrégalo con Editar.' },
   { id: 'lunes', name: 'Pecho + tríceps', weekday: 1, type: 'gym', order: 1 },
   { id: 'martes', name: 'Espalda + bíceps + antebrazo', weekday: 2, type: 'gym', order: 2 },
   { id: 'miercoles', name: 'Correr hasta 1 h 30 min', weekday: 3, type: 'run', order: 3, note: 'Al inicio alterna trote y caminata (3 min trotando, 1 min caminando). Ritmo en el que puedas hablar con frases cortas.' },
@@ -48,6 +56,15 @@ const BIG: [number, number] = [8, 12]
 const ISO: [number, number] = [10, 15]
 
 const PLAN: Record<string, Row[]> = {
+  'profe-1': [
+    ['remo-polea', 3, 12, 15, 'Sentado, pies en los apoyos y rodillas un poco dobladas. Jala el agarre en U hacia la parte baja del pecho juntando los omóplatos, sin echarte para atrás.'],
+    ['jalon-pecho', 3, 12, 15, 'Barra recta, muslos trabados bajo el rodillo. Pecho arriba y baja la barra hasta el pecho llevando los codos hacia abajo.'],
+    ['curl-barra-z', 3, 12, 15, 'Parado, pies juntos, codos pegados al cuerpo. Sube sin balancearte y baja lento. Barra fija: anota el total que dice la barra.'],
+    ['ext-triceps-cuerda', 3, 12, 15, 'Parado, codos pegados a los costados. Baja la cuerda y ábrela al llegar a la cintura; sube lento.'],
+    ['curl-predicador-maquina', 3, 12, 15, 'Axilas y codos bien apoyados en el cojín. Sube y baja lento sin despegar los codos.'],
+    ['press-hombro-maquina', 3, 12, 15, 'Espalda pegada al respaldo, agarres a la altura de los hombros. Empuja hacia arriba sin trabar los codos.'],
+    ['pec-deck', 3, 12, 15, 'Brazos un poco doblados. Junta las manos al frente como un aplauso y vuelve lento.'],
+  ],
   lunes: [
     ['flexiones', 2, 10, 20, 'Cuerpo en línea recta, pecho casi al piso. Al fallo.'],
     ['press-banca', 3, ...BIG, 'Omóplatos juntos, baja la barra controlada a la parte baja del pecho.'],

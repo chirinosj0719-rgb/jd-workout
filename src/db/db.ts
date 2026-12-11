@@ -73,9 +73,36 @@ export async function setKV(key: string, value: unknown): Promise<void> {
   await db.kv.put({ key, value })
 }
 
+/**
+ * Cada vez que se agrega una rutina nueva (por ejemplo, otra sesión con el profe) se sube SEED_VERSION
+ * y se anotan aquí los días nuevos: así le llegan también a quien ya tenía la app instalada.
+ */
+const SEED_VERSION = 2
+const NEW_DAYS: Record<number, string[]> = { 2: ['profe-1'] }
+
+async function migrateSeed(): Promise<void> {
+  const v = await getKV<number>('seedVersion', 1)
+  if (v >= SEED_VERSION) return
+  await db.transaction('rw', [db.exercises, db.days, db.items, db.kv], async () => {
+    // ejercicios nuevos del catálogo, sin tocar los que ya editaste
+    for (const e of SEED_EXERCISES) if (!(await db.exercises.get(e.id))) await db.exercises.put(e)
+    const all = seedItems()
+    for (let n = v + 1; n <= SEED_VERSION; n++) {
+      for (const id of NEW_DAYS[n] ?? []) {
+        if (await db.days.get(id)) continue
+        const day = SEED_DAYS.find((d) => d.id === id)
+        if (!day) continue
+        await db.days.put(day)
+        await db.items.bulkPut(all.filter((i) => i.dayId === id))
+      }
+    }
+    await db.kv.put({ key: 'seedVersion', value: SEED_VERSION })
+  })
+}
+
 export async function ensureSeed(): Promise<void> {
   const seeded = await db.kv.get('seeded')
-  if (seeded) return
+  if (seeded) return migrateSeed()
   await db.transaction('rw', [db.exercises, db.days, db.items, db.favorites, db.kv, db.body], async () => {
     await db.exercises.bulkPut(SEED_EXERCISES)
     await db.days.bulkPut(SEED_DAYS)
@@ -85,6 +112,7 @@ export async function ensureSeed(): Promise<void> {
     await db.kv.put({ key: SETTINGS_KEY, value: defaultSettings(today) })
     await db.body.put({ id: uid(), date: today, weight: INITIAL_WEIGHT, note: 'Peso inicial del plan' })
     await db.kv.put({ key: 'seeded', value: true })
+    await db.kv.put({ key: 'seedVersion', value: SEED_VERSION })
   })
 }
 
